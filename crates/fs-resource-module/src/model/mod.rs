@@ -18,4 +18,6 @@ pub use page::{Cursor, Page};
 pub use record::{NS, Record, document, from_document};
 pub use reservation::{FreePeriod, Reservation, ReservationState};
 pub use resource::{Resource, ResourceFilter, ResourceKind};
-pub use stock::{Held, HoldKey, HoldVerdict, HoldWindow, Released, Shortage, StockAmount, StockItem};
+pub use stock::{
+    Held, HoldKey, HoldVerdict, HoldWindow, Released, Shortage, StockAmount, StockItem,
+};

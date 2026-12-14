@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use fs_objects::Timestamp;
 use fs_objects::traits::{ChangeFeed, ObjectQuery, ObjectRepository, UnloggedObjects};
 use tokio::sync::Mutex;
 
@@ -24,6 +25,8 @@ pub struct ResourceRepo {
     pub(super) page_size: usize,
     /// Whether a refused hold says how many are free (the seller shows stock); default: it says nothing.
     pub(super) stock_shown: bool,
+    /// What time it is for `Stock::hold` (default: the system clock); a test or a replay sets its own.
+    pub(super) clock: Arc<dyn Fn() -> Timestamp + Send + Sync>,
     /// Serialises every write that reads first (confirm, change, set quantity, accepting an offer,
     /// capacity), so two cannot overbook or overlap together.
     pub(super) lock: Arc<Mutex<()>>,
@@ -48,6 +51,7 @@ impl ResourceRepo {
             instance: "local.invalid".into(),
             page_size: 100,
             stock_shown: false,
+            clock: Arc::new(chrono::Utc::now),
             lock: Arc::new(Mutex::new(())),
         }
     }
@@ -70,6 +74,13 @@ impl ResourceRepo {
     #[must_use]
     pub fn with_stock_shown(mut self, shown: bool) -> Self {
         self.stock_shown = shown;
+        self
+    }
+
+    /// The clock `Stock::hold` sweeps expired holds with (default: the system clock).
+    #[must_use]
+    pub fn with_clock(mut self, clock: impl Fn() -> Timestamp + Send + Sync + 'static) -> Self {
+        self.clock = Arc::new(clock);
         self
     }
 

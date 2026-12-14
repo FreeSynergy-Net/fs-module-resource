@@ -2,10 +2,24 @@
 
 mod common;
 
-use common::{make, repo_for, setup, stores, t, ME};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+use common::{ME, Stores, make, stores, t};
 use fs_resource_module::{
-    Error, HoldKey, HoldVerdict, HoldWindow, Released, ResourceKind, Stock, StockAmount, StockItem,
+    Error, HoldKey, HoldVerdict, HoldWindow, Released, ResourceKind, ResourceRepo, Stock,
+    StockAmount, StockItem,
 };
+
+/// A repo whose clock stands at hour 0 of the test calendar (the test times lie in the past of the system clock).
+fn repo_for(s: &Stores, actor: &str) -> ResourceRepo {
+    common::repo_for(s, actor).with_clock(|| t(0))
+}
+
+async fn setup() -> (ResourceRepo, Stores) {
+    let s = stores().await;
+    (repo_for(&s, ME), s)
+}
 
 fn key(text: &str) -> HoldKey {
     HoldKey::parse(text).unwrap()
@@ -30,12 +44,23 @@ fn values_are_checked_once_at_the_edge() {
 async fn a_hold_is_made_found_and_released() {
     let (repo, _) = setup().await;
     let flour = StockItem::of(make(&repo, ResourceKind::Material, 5).await.id);
-    let verdict = repo.hold(&key("o1:1"), flour, amount(3), window(0, 24)).await.unwrap();
-    let HoldVerdict::Held(held) = verdict else { panic!("{verdict:?}") };
+    let verdict = repo
+        .hold(&key("o1:1"), flour, amount(3), window(0, 24))
+        .await
+        .unwrap();
+    let HoldVerdict::Held(held) = verdict else {
+        panic!("{verdict:?}")
+    };
     assert_eq!(held.amount.count(), 3);
     assert_eq!(repo.held(&key("o1:1")).await.unwrap(), Some(held));
-    assert_eq!(repo.release(&key("o1:1")).await.unwrap(), Released::Released);
-    assert_eq!(repo.release(&key("o1:1")).await.unwrap(), Released::NothingHeld);
+    assert_eq!(
+        repo.release(&key("o1:1")).await.unwrap(),
+        Released::Released
+    );
+    assert_eq!(
+        repo.release(&key("o1:1")).await.unwrap(),
+        Released::NothingHeld
+    );
     assert_eq!(repo.held(&key("o1:1")).await.unwrap(), None);
 }
 
@@ -43,12 +68,20 @@ async fn a_hold_is_made_found_and_released() {
 async fn the_same_key_is_one_hold_and_another_amount_is_a_conflict() {
     let (repo, _) = setup().await;
     let flour = StockItem::of(make(&repo, ResourceKind::Material, 5).await.id);
-    let first = repo.hold(&key("k"), flour, amount(3), window(0, 24)).await.unwrap();
-    let again = repo.hold(&key("k"), flour, amount(3), window(0, 24)).await.unwrap();
+    let first = repo
+        .hold(&key("k"), flour, amount(3), window(0, 24))
+        .await
+        .unwrap();
+    let again = repo
+        .hold(&key("k"), flour, amount(3), window(0, 24))
+        .await
+        .unwrap();
     assert_eq!(first, again);
     // 3 held once, not twice: 2 are still free.
     assert!(matches!(
-        repo.hold(&key("other"), flour, amount(2), window(0, 24)).await.unwrap(),
+        repo.hold(&key("other"), flour, amount(2), window(0, 24))
+            .await
+            .unwrap(),
         HoldVerdict::Held(_)
     ));
     let other = repo.hold(&key("k"), flour, amount(1), window(0, 24)).await;
@@ -59,39 +92,61 @@ async fn the_same_key_is_one_hold_and_another_amount_is_a_conflict() {
 async fn not_enough_says_no_number_unless_the_seller_shows_stock() {
     let (repo, _) = setup().await;
     let flour = StockItem::of(make(&repo, ResourceKind::Material, 2).await.id);
-    let HoldVerdict::NotEnough(hidden) =
-        repo.hold(&key("a"), flour, amount(3), window(0, 24)).await.unwrap()
+    let HoldVerdict::NotEnough(hidden) = repo
+        .hold(&key("a"), flour, amount(3), window(0, 24))
+        .await
+        .unwrap()
     else {
         panic!("must be refused")
     };
     assert_eq!(hidden.free(), None);
     let shown = repo.clone().with_stock_shown(true);
-    let HoldVerdict::NotEnough(open) =
-        shown.hold(&key("b"), flour, amount(3), window(0, 24)).await.unwrap()
+    let HoldVerdict::NotEnough(open) = shown
+        .hold(&key("b"), flour, amount(3), window(0, 24))
+        .await
+        .unwrap()
     else {
         panic!("must be refused")
     };
     assert_eq!(open.free(), Some(2));
-    assert_eq!(repo.held(&key("a")).await.unwrap(), None, "a refused hold holds nothing");
+    assert_eq!(
+        repo.held(&key("a")).await.unwrap(),
+        None,
+        "a refused hold holds nothing"
+    );
 }
 
 #[tokio::test]
 async fn an_expired_hold_releases_itself_and_frees_the_stock() {
     let (repo, _) = setup().await;
+    let hours = Arc::new(AtomicI64::new(0));
+    let clock = hours.clone();
+    let repo = repo.with_clock(move || t(clock.load(Ordering::SeqCst)));
     let flour = StockItem::of(make(&repo, ResourceKind::Material, 1).await.id);
-    repo.hold(&key("abandoned"), flour, amount(1), window(0, 2)).await.unwrap();
+    repo.hold(&key("abandoned"), flour, amount(1), window(0, 2))
+        .await
+        .unwrap();
     // Before the end it still holds the last unit.
     assert!(matches!(
-        repo.hold(&key("next"), flour, amount(1), window(1, 3)).await.unwrap(),
+        repo.hold(&key("next"), flour, amount(1), window(1, 3))
+            .await
+            .unwrap(),
         HoldVerdict::NotEnough(_)
     ));
+    hours.store(3, Ordering::SeqCst);
     // After the end the next hold sweeps it away by itself.
     assert!(matches!(
-        repo.hold(&key("next"), flour, amount(1), window(3, 5)).await.unwrap(),
+        repo.hold(&key("next"), flour, amount(1), window(3, 5))
+            .await
+            .unwrap(),
         HoldVerdict::Held(_)
     ));
     assert_eq!(repo.held(&key("abandoned")).await.unwrap(), None);
-    assert_eq!(repo.sweep(t(10)).await.unwrap(), 1, "the sweep releases what ended");
+    assert_eq!(
+        repo.sweep(t(10)).await.unwrap(),
+        1,
+        "the sweep releases what ended"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -118,7 +173,10 @@ async fn two_services_with_their_own_locks_never_oversell_the_last_unit() {
     // Two repos on ONE store share no lock (two service processes): the check after the write is what keeps the stock whole.
     for round in 0..20 {
         let s = stores().await;
-        let (one, two) = (repo_for(&s, ME), repo_for(&s, "https://example.org/people/you"));
+        let (one, two) = (
+            repo_for(&s, ME),
+            repo_for(&s, "https://example.org/people/you"),
+        );
         let item = StockItem::of(make(&one, ResourceKind::Material, 1).await.id);
         let (ka, kb) = (key("a"), key("b"));
         let (ra, rb) = tokio::join!(
@@ -129,6 +187,9 @@ async fn two_services_with_their_own_locks_never_oversell_the_last_unit() {
             .iter()
             .filter(|v| matches!(v, HoldVerdict::Held(_)))
             .count();
-        assert!(wins <= 1, "round {round}: oversold, {wins} holds of one unit");
+        assert!(
+            wins <= 1,
+            "round {round}: oversold, {wins} holds of one unit"
+        );
     }
 }

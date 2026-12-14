@@ -16,13 +16,13 @@ These are the open items for this repo.
 
 ## Port and service
 
-- [ ] The service crate `fs-resource-service` (`ModuleCore` adapter of fs-kernel-module, forms, texts, composition root) and the conformance kit run by every implementor of `Stock`; `release.yml` names `fs-resource-service`, which does not exist yet (the workflow only runs on a version tag).
+- [ ] NEXT SLICE 2 (after the port to fs-objects 0.2 / fs-kernel-interfaces 0.7 and the stand-in types): the service crate `fs-resource-service` (`ModuleCore` adapter of fs-kernel-module, forms, texts, composition root) and the conformance kit run by every implementor of `Stock`; `release.yml` names `fs-resource-service`, which does not exist yet (the workflow only runs on a version tag).
 - [ ] Wire the commands of `catalog/commands.json` (`resource.stock.hold|release|held`) to the port; the legacy capability ids (`resource.create` ...) join the catalog.
 - [ ] Market side (not this repo): `IntentQuantity::commit` delegates to `Stock::hold` through the door for stocked intents (T6).
-- [ ] Atomicity beyond the lock: the hold is written under the repo lock and verified after the write (two processes cannot both keep the last unit, but both may withdraw); a true store compare-and-set needs a conditional put in fs-objects.
+- [ ] fs-objects (card there): a conditional put or one write transaction (compare-and-set); then `stock_port.rs` replaces write-then-verify, which is the INTERIM: no oversell, but a race for the last unit may answer a false `NotEnough` to both writers.
 - [ ] `stock_shown` (whether a refused hold names the free quantity) comes from the seller's settings profile, not a builder flag; the hold window length and the key's shape are the market's data.
 - [ ] Sweep: run `Stock::sweep` on a timer from the service; an index on holds (`origin = stock`) replaces the in-memory filter over confirmed reservations.
-- [ ] Port the moved code from fs-objects 0.0.6 / fs-interfaces 0.0.27 (git tags of the legacy source) to fs-objects 0.2 and fs-kernel-interfaces 0.7; amounts as `Measure` on the wire (D5b, append only).
+- [ ] NEXT SLICE 1 (do first, then slice 2): port the moved code from fs-objects 0.0.6 / fs-interfaces 0.0.27 (git tags of the legacy source) to fs-objects 0.2 and fs-kernel-interfaces 0.7; amounts as `Measure` on the wire (D5b, append only).
 - [ ] Legacy leftovers named in the old crate: `Items` / `Reservations` ... still take bare `u32` / `&str` in their signatures (refactor when touched, section 7a.7).
 - [ ] Remove the development patch (none yet) and take registry versions when the DEV-ONLY line is gone; first CI run on the branch head (fmt, clippy, tests, the windows job).
 - [ ] Program side: fs-resources becomes a pure description over this module (zero own code, section 12); the legacy repo is not changed here.

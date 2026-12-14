@@ -3,6 +3,12 @@
 //! Pattern: Adapter + Optimistic verify - a hold is a confirmed reservation whose subject is `stock:<key>`; it is made under the write
 //! lock of this repo and then checked again after it is written, so two service processes on one store (two locks) cannot both keep
 //! the last unit: a writer who sees the stock overbooked after its own write withdraws it (the answer is `NotEnough`).
+//!
+//! INTERIM compare-and-set (write-then-verify, until fs-objects has a conditional put or one write transaction, card in CHECKLIST.md):
+//! it never oversells; when two writers race for the last unit it may answer a FALSE `NotEnough` to both (each sees the other's write).
+//! The same key written by two processes is verified too: the oldest hold under a key stays, the others withdraw and answer `Held(oldest)`.
+//! Every hold ends at its window, also on material: a hold nobody released expires. Expiry is swept with the repo clock, never with the
+//! start of the window asked for (a future window must not end holds that are still valid now).
 
 use async_trait::async_trait;
 use fs_objects::{Query, Timestamp};
@@ -14,16 +20,15 @@ use crate::model::{
     StockAmount, StockItem,
 };
 use crate::state::Step;
+use crate::sweep::STOCK_SUBJECT;
 use crate::traits::Stock;
 
-const SUBJECT: &str = "stock:";
-
 fn subject(key: &HoldKey) -> String {
-    format!("{SUBJECT}{key}")
+    format!("{STOCK_SUBJECT}{key}")
 }
 
 fn held_of(r: &Reservation) -> Result<Held> {
-    let key = HoldKey::parse(r.subject.trim_start_matches(SUBJECT))?;
+    let key = HoldKey::parse(r.subject.trim_start_matches(STOCK_SUBJECT))?;
     Ok(Held {
         key,
         item: StockItem::of(r.resource),
@@ -33,14 +38,22 @@ fn held_of(r: &Reservation) -> Result<Held> {
 }
 
 impl ResourceRepo {
-    /// The confirmed hold under `key`, if any.
-    async fn hold_under(&self, key: &HoldKey) -> Result<Option<Reservation>> {
+    /// Every confirmed hold under `key`, the oldest first (ids are time-ordered).
+    async fn holds_under(&self, key: &HoldKey) -> Result<Vec<Reservation>> {
         let q = Query::new().with_index("subject", subject(key));
-        Ok(self
+        let mut found: Vec<Reservation> = self
             .find::<Reservation>(q)
             .await?
             .into_iter()
-            .find(|r| r.state == ReservationState::Confirmed))
+            .filter(|r| r.state == ReservationState::Confirmed)
+            .collect();
+        found.sort_by_key(|r| r.id);
+        Ok(found)
+    }
+
+    /// The confirmed hold under `key` that counts: the oldest.
+    async fn hold_under(&self, key: &HoldKey) -> Result<Option<Reservation>> {
+        Ok(self.holds_under(key).await?.into_iter().next())
     }
 
     fn shortage(&self, free: u32) -> Shortage {
@@ -60,7 +73,7 @@ impl ResourceRepo {
         let q = Query::new().with_index("state", "confirmed");
         let mut gone = 0;
         for r in self.find::<Reservation>(q).await? {
-            if r.subject.starts_with(SUBJECT) && r.to <= now {
+            if r.subject.starts_with(STOCK_SUBJECT) && r.to <= now {
                 self.withdraw(&r).await?;
                 gone += 1;
             }
@@ -79,7 +92,7 @@ impl Stock for ResourceRepo {
         window: HoldWindow,
     ) -> Result<HoldVerdict> {
         let _write = self.lock.lock().await;
-        self.sweep_locked(window.from()).await?;
+        self.sweep_locked((self.clock)()).await?;
         if let Some(r) = self.hold_under(key).await? {
             let same = r.resource == item.resource() && r.quantity == amount.count();
             return if same {
@@ -103,11 +116,22 @@ impl Stock for ResourceRepo {
             Ok(r) => r,
             Err(Error::NotFree { free, .. }) => {
                 self.withdraw(&r).await?;
+                // A twin of this key (another process) may be what filled the stock: then the key is held.
+                if let Some(twin) = self.hold_under(key).await? {
+                    return Ok(HoldVerdict::Held(held_of(&twin)?));
+                }
                 return Ok(HoldVerdict::NotEnough(self.shortage(free)));
             }
             Err(e) => return Err(e),
         };
         // Written: look again, because another process with its own lock may have written at the same time.
+        // First the key: the oldest hold under it stays, a younger twin withdraws and answers with the oldest.
+        if let Some(oldest) = self.hold_under(key).await?
+            && oldest.id != r.id
+        {
+            self.withdraw(&r).await?;
+            return Ok(HoldVerdict::Held(held_of(&oldest)?));
+        }
         let resource = self.require_resource(r.resource).await?;
         if let Err(Error::NotFree { free, .. }) = self.ensure_fits(&resource, &r).await {
             self.withdraw(&r).await?;
@@ -128,7 +152,11 @@ impl Stock for ResourceRepo {
     }
 
     async fn held(&self, key: &HoldKey) -> Result<Option<Held>> {
-        self.hold_under(key).await?.as_ref().map(held_of).transpose()
+        self.hold_under(key)
+            .await?
+            .as_ref()
+            .map(held_of)
+            .transpose()
     }
 
     async fn sweep(&self, now: Timestamp) -> Result<usize> {

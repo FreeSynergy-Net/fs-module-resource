@@ -8,5 +8,5 @@ mod hold;
 mod prorate;
 
 pub use free::{free_periods, lowest_free, peak};
-pub use hold::{FOREVER, Hold};
+pub use hold::{FOREVER, Hold, STOCK_SUBJECT};
 pub use prorate::{allocated_minutes, capacity_minutes, overlaps, round_to};

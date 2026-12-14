@@ -7,7 +7,7 @@ use async_trait::async_trait;
 use fs_objects::Timestamp;
 
 use crate::error::Result;
-use crate::model::{HoldKey, HoldVerdict, HoldWindow, Held, Released, StockAmount, StockItem};
+use crate::model::{Held, HoldKey, HoldVerdict, HoldWindow, Released, StockAmount, StockItem};
 
 /// Hold, release and look up stock.
 #[async_trait]

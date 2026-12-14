@@ -22,9 +22,10 @@ mod unsupported;
 
 pub use error::{Error, Result};
 pub use model::{
-    Allocation, AllocationState, Capacity, Cursor, FreePeriod, GroupLoad, GroupShare, Held, HoldKey,
-    HoldVerdict, HoldWindow, Load, Need, NeedState, Offer, OfferState, Page, Released, Reservation,
-    ReservationState, Resource, ResourceFilter, ResourceKind, Shortage, StockAmount, StockItem,
+    Allocation, AllocationState, Capacity, Cursor, FreePeriod, GroupLoad, GroupShare, Held,
+    HoldKey, HoldVerdict, HoldWindow, Load, Need, NeedState, Offer, OfferState, Page, Released,
+    Reservation, ReservationState, Resource, ResourceFilter, ResourceKind, Shortage, StockAmount,
+    StockItem,
 };
 pub use repo::{CONTEXT, GROUP_ROUND, MIN_SHARING, ResourceRepo, WRITABLE_TYPES};
 pub use traits::{
