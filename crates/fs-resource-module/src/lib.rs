@@ -14,8 +14,11 @@
 
 mod error;
 pub mod model;
+mod repo;
 pub mod state;
 pub mod sweep;
+pub mod traits;
+mod unsupported;
 
 pub use error::{Error, Result};
 pub use model::{
@@ -23,3 +26,9 @@ pub use model::{
     NeedState, Offer, OfferState, Page, Reservation, ReservationState, Resource, ResourceFilter,
     ResourceKind,
 };
+pub use repo::{CONTEXT, GROUP_ROUND, MIN_SHARING, ResourceRepo, WRITABLE_TYPES};
+pub use traits::{
+    Capacities, EntityKind, GroupLookup, Items, Needs, Reservations, ResourceChange,
+    ResourceEntity, ResourceFeed, ResourceListener, Subscription,
+};
+pub use unsupported::not_possible;
