@@ -17,8 +17,8 @@ pedantic = { level = "warn", priority = -1 }
 
 [dependencies]
 # Legacy object store and contract at the tags of the moved source (fs-resources 307e45a8); porting to fs-objects 0.2 / fs-kernel-interfaces is a card (CHECKLIST.md).
-fs-objects = { git = "https://github.com/FreeSynergy/fs-objects", tag = "v0.0.6" }
-fs-interfaces = { git = "https://github.com/FreeSynergy/fs-interfaces", tag = "v0.0.27" }
+fs-objects = { git = "https://github.com/FreeSynergy/fs-objects", tag = "v0.0.6", version = "0.0.6" }
+fs-interfaces = { git = "https://github.com/FreeSynergy/fs-interfaces", tag = "v0.0.27", version = "0.0.27" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
