@@ -1,4 +1,4 @@
-# Release of the module `resource` on a version tag (fs-tool-release caller, pinned): ONE arch RPM `fs-module-resource` and ONE Windows MSI (kind module).
+# Release of the module repo `resource` on a version tag (fs-tool-release caller, pinned). Until the service crate `fs-resource-service` exists (CHECKLIST.md, Port and service) this repo is a pure library: kind library, nothing is packaged. With the service crate it becomes kind module again (name: resource, binaries and cargo-package: fs-resource-service, macos: false, windows-targets: "x86_64").
 name: release
 on:
   push: { tags: ["v*"] }
@@ -12,14 +12,8 @@ jobs:
   release:
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d4eb70c626d126e06057d2fd66dd697a3b1e840e
     with:
-      kind: module
-      # `name` is the HOST module name (package = fs-module-resource), not the repo or crate name; `binaries` is exactly the one service.
-      name: resource
-      binaries: fs-resource-service
-      cargo-package: fs-resource-service
-      macos: false
-      # x86_64 MSI only. Not proven for this module before the first tag; a red Windows job does not hold back the RPM.
-      windows-targets: "x86_64"
+      kind: library
+      name: fs-module-resource
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

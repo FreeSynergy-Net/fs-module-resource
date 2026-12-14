@@ -16,7 +16,7 @@ These are the open items for this repo.
 
 ## Port and service
 
-- [ ] NEXT SLICE 2 (after the port to fs-objects 0.2 / fs-kernel-interfaces 0.7 and the stand-in types): the service crate `fs-resource-service` (`ModuleCore` adapter of fs-kernel-module, forms, texts, composition root) and the conformance kit run by every implementor of `Stock`; `release.yml` names `fs-resource-service`, which does not exist yet (the workflow only runs on a version tag).
+- [ ] NEXT SLICE 2 (after the port to fs-objects 0.2 / fs-kernel-interfaces 0.7 and the stand-in types): the service crate `fs-resource-service` (`ModuleCore` adapter of fs-kernel-module, forms, texts, composition root) and the conformance kit run by every implementor of `Stock`; `release.yml` is kind library until the service crate exists; then switch it back to kind module naming `fs-resource-service`.
 - [ ] Wire the commands of `catalog/commands.json` (`resource.stock.hold|release|held`) to the port; the legacy capability ids (`resource.create` ...) join the catalog.
 - [ ] Market side (not this repo): `IntentQuantity::commit` delegates to `Stock::hold` through the door for stocked intents (T6).
 - [ ] fs-objects (card there): a conditional put or one write transaction (compare-and-set); then `stock_port.rs` replaces write-then-verify, which is the INTERIM: no oversell, but a race for the last unit may answer a false `NotEnough` to both writers.
