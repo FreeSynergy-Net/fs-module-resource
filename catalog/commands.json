@@ -1,0 +1,96 @@
+{
+  "module": "resource",
+  "version": "0.0.1",
+  "contract": "resource",
+  "contract_version": "0.1.0",
+  "scope": "own-contract",
+  "form_source_level": 1,
+  "requires": [
+    {
+      "module": "person",
+      "required": true,
+      "at_least": "0.7.0"
+    }
+  ],
+  "commands": [
+    {
+      "capability": "resource.stock.hold",
+      "object": "Stock",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "label": "resource.stock.hold",
+      "access": "write",
+      "params": [
+        {
+          "path": "key",
+          "type": "text",
+          "label": "resource.param.key",
+          "order": 1,
+          "required": true
+        },
+        {
+          "path": "item",
+          "type": "text",
+          "label": "resource.param.item",
+          "order": 2,
+          "required": true
+        },
+        {
+          "path": "amount",
+          "type": "number",
+          "label": "resource.param.amount",
+          "order": 3,
+          "required": true
+        },
+        {
+          "path": "from",
+          "type": "text",
+          "label": "resource.param.from",
+          "order": 4,
+          "required": true
+        },
+        {
+          "path": "until",
+          "type": "text",
+          "label": "resource.param.until",
+          "order": 5,
+          "required": true
+        }
+      ]
+    },
+    {
+      "capability": "resource.stock.release",
+      "object": "Stock",
+      "activity": "Delete",
+      "call": "FormSource.invoke",
+      "label": "resource.stock.release",
+      "access": "write",
+      "params": [
+        {
+          "path": "key",
+          "type": "text",
+          "label": "resource.param.key",
+          "order": 1,
+          "required": true
+        }
+      ]
+    },
+    {
+      "capability": "resource.stock.held",
+      "object": "Stock",
+      "activity": "Read",
+      "call": "FormSource.invoke",
+      "label": "resource.stock.held",
+      "access": "read",
+      "params": [
+        {
+          "path": "key",
+          "type": "text",
+          "label": "resource.param.key",
+          "order": 1,
+          "required": true
+        }
+      ]
+    }
+  ]
+}

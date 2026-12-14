@@ -4,7 +4,7 @@ The resource module: what we have (things, rooms, material), who has time, what 
 
 ## Status
 
-Skeleton and the move of the legacy booking from `fs-resources` (commit 307e45a8): resources, reservations, capacity, needs and offers on the object store, with the pure sweep arithmetic. Working version, only lightly tested, may change. Open items: CHECKLIST.md.
+The move of the legacy booking from `fs-resources` (commit 307e45a8): resources, reservations, capacity, needs and offers on the object store, with the pure sweep arithmetic, and the new port `Stock`. Working version, only lightly tested, may change. Open items: CHECKLIST.md.
 
 | crate | what |
 |---|---|

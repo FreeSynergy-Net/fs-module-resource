@@ -1,2 +1,2 @@
 # Proper names used in docs; without this clippy::pedantic wants backticks around them.
-doc-valid-idents = ["..", "FreeSynergy", "ActivityStreams", "AsyncAPI", "BPMN"]
+doc-valid-idents = ["..", "FreeSynergy", "ActivityStreams", "AsyncAPI", "BPMN", "UUIDv7"]
