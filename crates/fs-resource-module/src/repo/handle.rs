@@ -22,6 +22,8 @@ pub struct ResourceRepo {
     pub(super) actor: String,
     pub(super) instance: String,
     pub(super) page_size: usize,
+    /// Whether a refused hold says how many are free (the seller shows stock); default: it says nothing.
+    pub(super) stock_shown: bool,
     /// Serialises every write that reads first (confirm, change, set quantity, accepting an offer,
     /// capacity), so two cannot overbook or overlap together.
     pub(super) lock: Arc<Mutex<()>>,
@@ -45,6 +47,7 @@ impl ResourceRepo {
             actor: actor.into(),
             instance: "local.invalid".into(),
             page_size: 100,
+            stock_shown: false,
             lock: Arc::new(Mutex::new(())),
         }
     }
@@ -60,6 +63,13 @@ impl ResourceRepo {
     #[must_use]
     pub fn with_instance(mut self, instance: impl Into<String>) -> Self {
         self.instance = instance.into();
+        self
+    }
+
+    /// The seller shows stock: a refused `Stock::hold` then names the free quantity (default: it does not).
+    #[must_use]
+    pub fn with_stock_shown(mut self, shown: bool) -> Self {
+        self.stock_shown = shown;
         self
     }
 

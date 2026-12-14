@@ -22,6 +22,7 @@ mod provide_needs;
 mod provide_reservations;
 mod reservation_ops;
 mod stock;
+mod stock_port;
 mod support;
 
 pub use consts::{CONTEXT, GROUP_ROUND, MIN_SHARING, WRITABLE_TYPES};

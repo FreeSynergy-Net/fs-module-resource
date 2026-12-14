@@ -22,13 +22,13 @@ mod unsupported;
 
 pub use error::{Error, Result};
 pub use model::{
-    Allocation, AllocationState, Capacity, Cursor, FreePeriod, GroupLoad, GroupShare, Load, Need,
-    NeedState, Offer, OfferState, Page, Reservation, ReservationState, Resource, ResourceFilter,
-    ResourceKind,
+    Allocation, AllocationState, Capacity, Cursor, FreePeriod, GroupLoad, GroupShare, Held, HoldKey,
+    HoldVerdict, HoldWindow, Load, Need, NeedState, Offer, OfferState, Page, Released, Reservation,
+    ReservationState, Resource, ResourceFilter, ResourceKind, Shortage, StockAmount, StockItem,
 };
 pub use repo::{CONTEXT, GROUP_ROUND, MIN_SHARING, ResourceRepo, WRITABLE_TYPES};
 pub use traits::{
     Capacities, EntityKind, GroupLookup, Items, Needs, Reservations, ResourceChange,
-    ResourceEntity, ResourceFeed, ResourceListener, Subscription,
+    ResourceEntity, ResourceFeed, ResourceListener, Stock, Subscription,
 };
 pub use unsupported::not_possible;

@@ -8,6 +8,7 @@ mod groups;
 mod items;
 mod needs;
 mod reservations;
+mod stock;
 
 pub use capacities::Capacities;
 pub use feed::{
@@ -17,3 +18,4 @@ pub use groups::GroupLookup;
 pub use items::Items;
 pub use needs::Needs;
 pub use reservations::Reservations;
+pub use stock::Stock;
