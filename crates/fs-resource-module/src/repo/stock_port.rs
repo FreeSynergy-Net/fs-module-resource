@@ -56,6 +56,26 @@ impl ResourceRepo {
         Ok(self.holds_under(key).await?.into_iter().next())
     }
 
+    /// The answer for a key whose oldest hold is `oldest` and not ours: the same thing is `Held(oldest)`, once `oldest` is read again
+    /// and still confirmed; something else is a conflict; an oldest that is gone meanwhile means nothing is held (`NotEnough`).
+    async fn twin_answer(
+        &self,
+        oldest: &Reservation,
+        item: StockItem,
+        amount: StockAmount,
+    ) -> Result<HoldVerdict> {
+        if oldest.resource != item.resource() || oldest.quantity != amount.count() {
+            return Err(Error::Conflict("this key already holds something else"));
+        }
+        match self.require_reservation(oldest.id).await {
+            Ok(now) if now.state == ReservationState::Confirmed => {
+                Ok(HoldVerdict::Held(held_of(&now)?))
+            }
+            Ok(_) | Err(Error::Unknown(_)) => Ok(HoldVerdict::NotEnough(self.shortage(0))),
+            Err(e) => Err(e),
+        }
+    }
+
     fn shortage(&self, free: u32) -> Shortage {
         if self.stock_shown {
             Shortage::shown(free)
@@ -118,7 +138,7 @@ impl Stock for ResourceRepo {
                 self.withdraw(&r).await?;
                 // A twin of this key (another process) may be what filled the stock: then the key is held.
                 if let Some(twin) = self.hold_under(key).await? {
-                    return Ok(HoldVerdict::Held(held_of(&twin)?));
+                    return self.twin_answer(&twin, item, amount).await;
                 }
                 return Ok(HoldVerdict::NotEnough(self.shortage(free)));
             }
@@ -130,7 +150,7 @@ impl Stock for ResourceRepo {
             && oldest.id != r.id
         {
             self.withdraw(&r).await?;
-            return Ok(HoldVerdict::Held(held_of(&oldest)?));
+            return self.twin_answer(&oldest, item, amount).await;
         }
         let resource = self.require_resource(r.resource).await?;
         if let Err(Error::NotFree { free, .. }) = self.ensure_fits(&resource, &r).await {

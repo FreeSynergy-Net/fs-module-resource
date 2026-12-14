@@ -2,9 +2,10 @@
 
 mod common;
 
+use common::twinning::Twinning;
 use common::{ME, Stores, make, stores, t};
 use fs_resource_module::{
-    HoldKey, HoldVerdict, HoldWindow, ReservationState, ResourceKind, ResourceRepo, Stock,
+    Error, HoldKey, HoldVerdict, HoldWindow, ReservationState, ResourceKind, ResourceRepo, Stock,
     StockAmount, StockItem,
 };
 
@@ -55,46 +56,6 @@ async fn m1_a_hold_for_a_future_window_does_not_end_a_valid_hold() {
     ));
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn m2_the_same_key_through_two_locks_is_one_hold() {
-    for round in 0..20 {
-        let s = stores().await;
-        let (one, two) = (
-            repo_for(&s, ME),
-            repo_for(&s, "https://example.org/people/you"),
-        );
-        let item = StockItem::of(make(&one, ResourceKind::Material, 2).await.id);
-        let check = one.clone();
-        let (ra, rb) = tokio::join!(
-            tokio::spawn(
-                async move { one.hold(&key("same"), item, amount(1), window(0, 24)).await }
-            ),
-            tokio::spawn(
-                async move { two.hold(&key("same"), item, amount(1), window(0, 24)).await }
-            ),
-        );
-        let (a, b) = (ra.unwrap().unwrap(), rb.unwrap().unwrap());
-        assert!(
-            matches!(a, HoldVerdict::Held(_)) && a == b,
-            "round {round}: {a:?} {b:?}"
-        );
-        let all = check
-            .reservations()
-            .of_resource(item.resource(), t(0), t(24), None)
-            .await
-            .unwrap()
-            .items;
-        let confirmed = all
-            .iter()
-            .filter(|r| r.state == ReservationState::Confirmed)
-            .count();
-        assert_eq!(
-            confirmed, 1,
-            "round {round}: one key is one hold, not {confirmed}"
-        );
-    }
-}
-
 #[tokio::test]
 async fn m3_a_hold_on_material_ends_at_its_window() {
     let (repo, _) = setup().await;
@@ -109,4 +70,117 @@ async fn m3_a_hold_on_material_ends_at_its_window() {
             .unwrap(),
         HoldVerdict::Held(_)
     ));
+}
+
+/// Two services on one store with separate locks: `one` writes through a store that lets `two` (the other process) write its twin of
+/// the same key at the moment `one` has written, before `one` looks again. `older_twin`: the twin was requested before `one` started,
+/// so its id is older than `one`'s hold.
+async fn twin_race(
+    stock: u32,
+    older_twin: bool,
+    twin_amount: u32,
+) -> (Result<HoldVerdict, Error>, ResourceRepo, StockItem) {
+    let s = stores().await;
+    let two = repo_for(&s, "https://example.org/people/you");
+    let item = StockItem::of(make(&two, ResourceKind::Material, stock).await.id);
+    let pre = if older_twin {
+        Some(
+            two.reservations()
+                .request(
+                    item.resource(),
+                    twin_amount,
+                    t(0),
+                    t(24),
+                    ME,
+                    "stock:same",
+                    "",
+                )
+                .await
+                .unwrap(),
+        )
+    } else {
+        None
+    };
+    let other = two.clone();
+    let hook: common::twinning::Hook = Box::pin(async move {
+        let r = match pre {
+            Some(r) => r,
+            None => other
+                .reservations()
+                .request(
+                    item.resource(),
+                    twin_amount,
+                    t(0),
+                    t(24),
+                    ME,
+                    "stock:same",
+                    "",
+                )
+                .await
+                .unwrap(),
+        };
+        other.reservations().confirm(r.id).await.unwrap();
+    });
+    let wrapped = Twinning::new(s.main.clone(), hook);
+    let one = ResourceRepo::new(wrapped, s.private.clone(), ME)
+        .with_instance("example.org")
+        .with_clock(|| t(0));
+    let verdict = one.hold(&key("same"), item, amount(1), window(0, 24)).await;
+    (verdict, two, item)
+}
+
+async fn confirmed_under_same(repo: &ResourceRepo, item: StockItem) -> usize {
+    let all = repo
+        .reservations()
+        .of_resource(item.resource(), t(0), t(24), None)
+        .await
+        .unwrap()
+        .items;
+    all.iter()
+        .filter(|r| r.state == ReservationState::Confirmed && r.subject == "stock:same")
+        .count()
+}
+
+#[tokio::test]
+async fn m2_an_older_twin_of_the_key_leaves_one_hold_and_both_answer_held() {
+    let (verdict, two, item) = twin_race(2, true, 1).await;
+    // The twin is older (id): `one` withdraws and answers with the twin's hold.
+    assert!(matches!(verdict.unwrap(), HoldVerdict::Held(_)));
+    assert_eq!(confirmed_under_same(&two, item).await, 1);
+    assert!(two.held(&key("same")).await.unwrap().is_some());
+}
+
+#[tokio::test]
+async fn m4_with_stock_one_the_twin_does_not_overbook_the_real_hold() {
+    // Stock 1, the twin is OLDER: the twin keeps the unit, `one` withdraws and says Held(twin); the unit is held exactly once.
+    let (verdict, two, item) = twin_race(1, true, 1).await;
+    assert!(matches!(verdict.unwrap(), HoldVerdict::Held(_)));
+    assert_eq!(confirmed_under_same(&two, item).await, 1);
+    assert!(
+        two.held(&key("same")).await.unwrap().is_some(),
+        "the answer Held must mean a hold stands"
+    );
+}
+
+#[tokio::test]
+async fn m4_with_stock_one_the_older_hold_stays_when_the_twin_is_younger() {
+    // `one` is the older: it keeps the unit although a younger twin was written (the twin counts as ONE with it).
+    let (verdict, two, item) = twin_race(1, false, 1).await;
+    assert!(
+        matches!(verdict.unwrap(), HoldVerdict::Held(_)),
+        "the hold must not withdraw itself over its own twin"
+    );
+    assert!(two.held(&key("same")).await.unwrap().is_some());
+    assert!(confirmed_under_same(&two, item).await >= 1);
+}
+
+#[tokio::test]
+async fn n1_a_twin_of_another_amount_is_a_conflict_and_holds_nothing_of_ours() {
+    let (verdict, two, item) = twin_race(5, true, 2).await;
+    assert!(matches!(verdict, Err(Error::Conflict(_))));
+    assert_eq!(
+        confirmed_under_same(&two, item).await,
+        1,
+        "only the twin's hold is left"
+    );
 }

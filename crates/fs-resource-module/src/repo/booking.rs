@@ -8,7 +8,7 @@ use fs_objects::{ObjectId, Query};
 use super::handle::ResourceRepo;
 use crate::error::{Error, Result};
 use crate::model::{Reservation, Resource};
-use crate::sweep::{Hold, lowest_free};
+use crate::sweep::{Hold, STOCK_SUBJECT, lowest_free};
 
 impl ResourceRepo {
     pub(super) async fn require_resource(&self, id: ObjectId) -> Result<Resource> {
@@ -20,11 +20,12 @@ impl ResourceRepo {
         self.require("reservation", id).await
     }
 
-    /// The holds of all confirmed reservations of `resource`, except the one in `except`.
+    /// The holds of all confirmed reservations of `resource`, except `except` and its twins: all holds of the port `Stock` under one
+    /// key (same subject) count as ONE, so a twin written by another process never makes the real hold look overbooked.
     pub(super) async fn holds(
         &self,
         resource: &Resource,
-        except: Option<ObjectId>,
+        except: Option<&Reservation>,
     ) -> Result<Vec<Hold>> {
         let q = Query::new()
             .with_index("resource", resource.id.to_string())
@@ -33,7 +34,7 @@ impl ResourceRepo {
             .find::<Reservation>(q)
             .await?
             .iter()
-            .filter(|r| Some(r.id) != except)
+            .filter(|r| !except.is_some_and(|e| is_same_or_twin(e, r)))
             .filter_map(|r| Hold::of(resource.kind, r))
             .collect())
     }
@@ -47,7 +48,7 @@ impl ResourceRepo {
         let Some(hold) = Hold::of(resource.kind, reservation) else {
             return Ok(());
         };
-        let others = self.holds(resource, Some(reservation.id)).await?;
+        let others = self.holds(resource, Some(reservation)).await?;
         let free = lowest_free(resource.quantity, &others, hold.from, hold.to);
         if free < hold.quantity {
             return Err(Error::NotFree {
@@ -57,4 +58,9 @@ impl ResourceRepo {
         }
         Ok(())
     }
+}
+
+/// `other` is `own` itself or a hold under the same stock key.
+fn is_same_or_twin(own: &Reservation, other: &Reservation) -> bool {
+    own.id == other.id || (own.subject.starts_with(STOCK_SUBJECT) && own.subject == other.subject)
 }

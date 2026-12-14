@@ -3,6 +3,7 @@
 #![allow(dead_code)] // each test file uses a different subset
 
 pub mod failing;
+pub mod twinning;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
