@@ -8,8 +8,8 @@ authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-module-resource"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-# fs-rpc and fs-components need 1.89.
-rust-version = "1.89"
+# MSRV floor 1.95, MEASURED in CI 15.12.2026 (1.95 green, 1.94 red): calcard-next 3.0.1 (pinned =3.0.1 by fs-jscalendar, reached through fs-kernel-module 0.7.0) needs `if let` guards; roaring 0.11.5 needs 1.90. One value as data in fs-tool-release follows (card).
+rust-version = "1.95"
 
 # DEV-ONLY (CLAUDE.md section 4b): the registry does not serve the 0.7.0 interfaces line, the rpc head and the module person yet; patched to git heads
 # (interfaces 41db408e = origin/next/0.7.0, rpc 59e40442 and person 72172d8b as fs-module-recipe pins them). One line per crate; the same repo rev for all.
