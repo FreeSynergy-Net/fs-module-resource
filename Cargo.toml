@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-resource-module"]
+members = ["crates/fs-resource-module", "crates/fs-resource-service"]
 
 [workspace.package]
 version = "0.0.1"
@@ -11,8 +11,23 @@ license = "MIT OR Apache-2.0"
 # fs-rpc and fs-components need 1.89.
 rust-version = "1.89"
 
-# DEV-ONLY (CLAUDE.md section 4b): the registry does not serve fs-kernel-interfaces 0.7.0 yet; patched to its git head 41db408e (origin/next/0.7.0).
-# This block MUST be removed by the pin-only commit, which takes the registry version.
+# DEV-ONLY (CLAUDE.md section 4b): the registry does not serve the 0.7.0 interfaces line, the rpc head and the module person yet; patched to git heads
+# (interfaces 41db408e = origin/next/0.7.0, rpc 59e40442 and person 72172d8b as fs-module-recipe pins them). One line per crate; the same repo rev for all.
+# This block MUST be removed by the pin-only commit, which takes the registry versions.
 # The table is named by the registry index URL (the form the starter probe found; a second table form is ignored).
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
 fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-formats = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-fixture-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }
+fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "59e404422e10de44acea6d04ebd238cc708f6a69" }
+fs-kernel-service-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "59e404422e10de44acea6d04ebd238cc708f6a69" }
+fs-kernel-service-shell = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "59e404422e10de44acea6d04ebd238cc708f6a69" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "59e404422e10de44acea6d04ebd238cc708f6a69" }
+fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "59e404422e10de44acea6d04ebd238cc708f6a69" }
+fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }

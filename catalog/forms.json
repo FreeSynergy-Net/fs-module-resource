@@ -1,0 +1,27 @@
+[
+  {
+    "name": "single-record",
+    "version": "1.2.0",
+    "type": "StockHold",
+    "map": {
+      "item": "StockHold",
+      "label": "key",
+      "fields": [
+        "item",
+        "amount",
+        "from",
+        "until"
+      ],
+      "actions": [
+        "resource.stock.release"
+      ]
+    },
+    "fields": {
+      "key": "text",
+      "item": "text",
+      "amount": "text",
+      "from": "text",
+      "until": "text"
+    }
+  }
+]

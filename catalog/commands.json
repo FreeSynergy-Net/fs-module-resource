@@ -43,17 +43,31 @@
           "required": true
         },
         {
+          "path": "unit",
+          "type": "text",
+          "label": "resource.param.unit",
+          "hint": "resource.hint.unit",
+          "order": 4
+        },
+        {
+          "path": "kind",
+          "type": "text",
+          "label": "resource.param.kind",
+          "hint": "resource.hint.kind",
+          "order": 5
+        },
+        {
           "path": "from",
           "type": "text",
           "label": "resource.param.from",
-          "order": 4,
+          "order": 6,
           "required": true
         },
         {
           "path": "until",
           "type": "text",
           "label": "resource.param.until",
-          "order": 5,
+          "order": 7,
           "required": true
         }
       ]
@@ -70,8 +84,7 @@
           "path": "key",
           "type": "text",
           "label": "resource.param.key",
-          "order": 1,
-          "required": true
+          "order": 1
         }
       ]
     },
@@ -87,8 +100,7 @@
           "path": "key",
           "type": "text",
           "label": "resource.param.key",
-          "order": 1,
-          "required": true
+          "order": 1
         }
       ]
     }

@@ -1,4 +1,4 @@
-# Release of the module repo `resource` on a version tag (fs-tool-release caller, pinned). Until the service crate `fs-resource-service` exists (CHECKLIST.md, Port and service) this repo is a pure library: kind library, nothing is packaged. With the service crate it becomes kind module again (name: resource, binaries and cargo-package: fs-resource-service, macos: false, windows-targets: "x86_64").
+# Release of the module repo `resource` on a version tag (fs-tool-release caller, pinned): kind module, the service `fs-resource-service` is packaged (name: the host module name resource, macos: false, windows-targets: x86_64).
 name: release
 on:
   push: { tags: ["v*"] }
@@ -10,10 +10,15 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@98138c0e00be265976ed89aaace9387932d7ea2a
     with:
-      kind: library
-      name: fs-module-resource
+      kind: module
+      # `name` is the HOST module name (RPM = fs-module-resource), not the repo name; `binaries` is exactly the one service.
+      name: resource
+      binaries: fs-resource-service
+      cargo-package: fs-resource-service
+      macos: false
+      windows-targets: "x86_64"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

@@ -18,13 +18,20 @@ These are the open items for this repo.
 
 ## Port and service
 
-- [ ] NEXT SLICE 2 (after the port to fs-objects 0.2 / fs-kernel-interfaces 0.7 and the stand-in types): the service crate `fs-resource-service` (`ModuleCore` adapter of fs-kernel-module, forms, texts, composition root) and the conformance kit run by every implementor of `Stock`; `release.yml` is kind library until the service crate exists; then switch it back to kind module naming `fs-resource-service`.
-- [ ] Wire the commands of `catalog/commands.json` (`resource.stock.hold|release|held`) to the port; the legacy capability ids (`resource.create` ...) join the catalog.
+- [x] NEXT SLICE 2: the service crate `fs-resource-service` (`ResourceCore`: `ModuleCore` adapter of fs-kernel-module over the port `Stock`, `ResourceService` per connection, composition root `build` over `objects.db` + `private.db`, forms `single-record@1.2.0`, texts) runs the contract suite `module_v1` of fs-kernel-module (0 failures, 90 rows checked, the rest skipped with a reason); `release.yml` is kind module again naming `fs-resource-service` (release plan probe passes locally) (2026-12-15). The port kit run by every implementor of `Stock` is the next card.
+- [x] Wire the commands of `catalog/commands.json` (`resource.stock.hold|release|held`) to the port (2026-12-15; `hold` takes the optional `unit` and `kind`, an empty unit counts pieces; a release or look-up of nothing held is `unknown-record`, the port stays idempotent).
+- [ ] The legacy capability ids (`resource.create` ...) join the catalog and the service (they are not served yet).
 - [ ] Market side (not this repo): `IntentQuantity::commit` delegates to `Stock::hold` through the door for stocked intents (T6).
 - [ ] fs-objects (card there): a conditional put or one write transaction (compare-and-set); then `stock_port.rs` replaces write-then-verify, which is the INTERIM: no oversell, but a race for the last unit may answer a false `NotEnough` to both writers.
 - [ ] `stock_shown` (whether a refused hold names the free quantity) comes from the seller's settings profile, not a builder flag; the hold window length and the key's shape are the market's data.
-- [ ] Sweep: run `Stock::sweep` on a timer from the service; an index on holds (`origin = stock`) replaces the in-memory filter over confirmed reservations.
+- [x] Sweep: run `Stock::sweep` on a timer from the service (`Sweeper`, every 60 s until the stop of the module; test with paused time) (2026-12-15).
+- [ ] Sweep: an index on holds (`origin = stock`) replaces the in-memory filter over confirmed reservations.
 - [x] NEXT SLICE 1 (do first, then slice 2): port the moved code from fs-objects 0.0.6 / fs-interfaces 0.0.27 (git tags of the legacy source) to fs-objects 0.3.0 and fs-kernel-interfaces 0.7.0 (2026-12-15); amounts as `Measure` in the port. The `Measure` fields of the wire schema (D5b) stay open (line above).
+- [ ] Port kit: a conformance kit of the port `Stock` (behind a feature, like `fs-recipe-module`), run by every implementor (today only `ResourceRepo`).
+- [ ] Log the holds for taking back (the service says level 1: `changes` empty, `revert` is `not-revertible`); then `release` can revert `hold` and the level 2 rows of the suite run.
+- [ ] Advisors: the suite rule "a create twice makes two records" (18) and the rule "a command on a record that is not there is `unknown-record`" meet the port idempotent on its key: the service answers a hold with no record id and a release or look-up of nothing held with `unknown-record`. Confirm, or give the contract a marker for a command idempotent on a caller key.
+- [ ] The service reads items against the base kinds (`ResourceCore::with_kinds`); the published kinds with `Product` come in with the Product card above.
+- [ ] Windows and package check of the module kind: first CI run of `release.yml` on a tag (only the plan probe was run locally); the pin-only commit removes the DEV-ONLY patch block (now 16 crates of three repos).
 - [ ] Legacy leftovers named in the old crate: `Items` / `Reservations` ... still take bare `u32` / `&str` in their signatures (refactor when touched, section 7a.7).
 - [ ] Move legacy unit texts to typed ones: every stocked `Resource.unit` written before the typed unit (bare `kg`, `piece`, ...) becomes a `UnitRef` text (migration or typed field), so the stock port stops refusing it.
 - [ ] Remove the DEV-ONLY `[patch."https://github.com/FreeSynergy-Net/fs-crates"]` (git rev 41db408e) for fs-kernel-interfaces 0.7.0 (the registry does not serve it yet; pin-only commit) and take registry versions when the DEV-ONLY line is gone; first CI run on the branch head (fmt, clippy, tests, the windows job).
