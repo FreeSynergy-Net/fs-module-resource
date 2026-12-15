@@ -29,5 +29,6 @@ These are the open items for this repo.
 - [ ] Move legacy unit texts to typed ones: every stocked `Resource.unit` written before the typed unit (bare `kg`, `piece`, ...) becomes a `UnitRef` text (migration or typed field), so the stock port stops refusing it.
 - [ ] Remove the DEV-ONLY `[patch."https://github.com/FreeSynergy-Net/fs-crates"]` (git rev 41db408e) for fs-kernel-interfaces 0.7.0 (the registry does not serve it yet; pin-only commit) and take registry versions when the DEV-ONLY line is gone; first CI run on the branch head (fmt, clippy, tests, the windows job).
 - [ ] Program side: fs-resources becomes a pure description over this module (zero own code, section 12); the legacy repo is not changed here.
+- [ ] N1 (advisor 3d): a replay of `hold` compares resource + units only, not the item kind: a replay with another kind on the same resource answers `Held` with the stored kind. Compare the kind too (or refuse), with a test row.
 
 Prepared with the help of an AI assistant (Claude).
