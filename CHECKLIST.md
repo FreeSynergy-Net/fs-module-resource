@@ -37,5 +37,6 @@ These are the open items for this repo.
 - [ ] Remove the DEV-ONLY `[patch."https://github.com/FreeSynergy-Net/fs-crates"]` (git rev 41db408e) for fs-kernel-interfaces 0.7.0 (the registry does not serve it yet; pin-only commit) and take registry versions when the DEV-ONLY line is gone; first CI run on the branch head (fmt, clippy, tests, the windows job).
 - [ ] Program side: fs-resources becomes a pure description over this module (zero own code, section 12); the legacy repo is not changed here.
 - [ ] N1 (advisor 3d): a replay of `hold` compares resource + units only, not the item kind: a replay with another kind on the same resource answers `Held` with the stored kind. Compare the kind too (or refuse), with a test row.
+- [ ] 2026-12-15 `SWEEP_EVERY` (60 s) becomes data (a setting read by the service), not a constant in code (section 7a.10).
 
 Prepared with the help of an AI assistant (Claude).
