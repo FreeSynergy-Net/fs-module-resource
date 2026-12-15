@@ -3,6 +3,7 @@
 //! Pattern: State (use) — every change of state goes through `reservation_next`; confirming checks
 //! the sweep. The caller holds the write lock (see `provide_reservations`).
 
+use fs_kernel_types::KindName;
 use fs_objects::{ObjectId, Query, Timestamp};
 
 use super::handle::ResourceRepo;
@@ -30,6 +31,7 @@ impl ResourceRepo {
         holder: &str,
         subject: &str,
         note: &str,
+        item_kind: Option<KindName>,
     ) -> Result<Reservation> {
         if quantity == 0 {
             return Err(Error::Invalid("the quantity must not be zero"));
@@ -50,6 +52,7 @@ impl ResourceRepo {
             subject: subject.into(),
             note: note.into(),
             done: 0,
+            item_kind,
         };
         self.save(&r).await?;
         Ok(r)

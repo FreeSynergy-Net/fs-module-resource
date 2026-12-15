@@ -138,6 +138,7 @@ impl ResourceRepo {
             subject: String::new(),
             note: format!("offer {}", offer.id),
             done: 0,
+            item_kind: None,
         };
         Some(r)
     }

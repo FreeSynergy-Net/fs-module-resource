@@ -89,7 +89,7 @@ async fn twin_race(
                     t(24),
                     ME,
                     "stock:same",
-                    "ResourceSpecification",
+                    "",
                 )
                 .await
                 .unwrap(),
@@ -104,15 +104,7 @@ async fn twin_race(
             Some(r) => r,
             None => other
                 .reservations()
-                .request(
-                    stocked,
-                    twin_amount,
-                    t(0),
-                    t(24),
-                    ME,
-                    "stock:same",
-                    "ResourceSpecification",
-                )
+                .request(stocked, twin_amount, t(0), t(24), ME, "stock:same", "")
                 .await
                 .unwrap(),
         };

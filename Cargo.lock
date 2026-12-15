@@ -592,6 +592,7 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 [[package]]
 name = "fs-kernel-decision"
 version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=41db408e#41db408e804c9748067e6909256e42f0082677dd"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -600,6 +601,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-formats"
 version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=41db408e#41db408e804c9748067e6909256e42f0082677dd"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -608,6 +610,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-interfaces"
 version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=41db408e#41db408e804c9748067e6909256e42f0082677dd"
 dependencies = [
  "capnp",
  "fs-kernel-decision",
@@ -620,6 +623,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-registry"
 version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=41db408e#41db408e804c9748067e6909256e42f0082677dd"
 
 [[package]]
 name = "fs-kernel-types"

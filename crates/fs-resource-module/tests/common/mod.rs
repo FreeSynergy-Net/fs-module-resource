@@ -97,7 +97,7 @@ pub fn min(m: i64) -> Timestamp {
 /// A new resource of `kind` with `quantity`.
 pub async fn make(repo: &ResourceRepo, kind: ResourceKind, quantity: u32) -> Resource {
     repo.items()
-        .create(kind, "Thing", quantity, "piece", "", "")
+        .create(kind, "Thing", quantity, "ucum:{piece}", "", "")
         .await
         .unwrap()
 }

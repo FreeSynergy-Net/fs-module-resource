@@ -11,7 +11,7 @@ These are the open items for this repo.
 
 - [x] `StockItem` (a resource id today) becomes `SpecificationRef` (T5); `StockAmount` (a count today) becomes `Measure` (T7, with `Quantity::scaled`) (2026-12-15; `Quantity::scaled` is not needed by the port, the amount is a whole count; scaling is the recipe's).
 - [ ] A real link from a shared Product (`SpecificationRef`) to the seller's resource: today the target of the reference IS the `urn:uuid:` of the resource (interim, `StockItem::of`); the service decides the link (a field on the resource).
-- [ ] The resource unit is free text in the legacy `Resource.unit`; read as `UnitRef`, else `ucum:{piece}`. A typed unit on the resource (and `Measure` in the wire schema, D5b, append only) replaces the reading.
+- [ ] The resource unit is free text in the legacy `Resource.unit`; read as `UnitRef`; an EMPTY text counts as `ucum:{piece}`, any other unreadable text (a bare `kg`) is refused by the stock port. A typed unit on the resource (and `Measure` in the wire schema, D5b, append only) replaces the reading.
 - [ ] Kind `Product` extends `RESOURCE_SPECIFICATION` (`gtin`, `sku`, `mpn`, `brand`), kind `ProductGroup` extends `Product` (`variesBy`, `productGroupID`), declared on the module sheet; price, stock, condition and place stay in the seller's resource (T3, T4).
 - [ ] `Gtin` scope (Global / Restricted, P1): the shared-Product match uses Global GTINs only; test row: two sellers with the same 2x-prefix number get two Products.
 - [ ] Shared Products come from an open catalog import (P2), never founded by a first seller: a connection/format package card.
@@ -26,7 +26,8 @@ These are the open items for this repo.
 - [ ] Sweep: run `Stock::sweep` on a timer from the service; an index on holds (`origin = stock`) replaces the in-memory filter over confirmed reservations.
 - [x] NEXT SLICE 1 (do first, then slice 2): port the moved code from fs-objects 0.0.6 / fs-interfaces 0.0.27 (git tags of the legacy source) to fs-objects 0.3.0 and fs-kernel-interfaces 0.7.0 (2026-12-15); amounts as `Measure` in the port. The `Measure` fields of the wire schema (D5b) stay open (line above).
 - [ ] Legacy leftovers named in the old crate: `Items` / `Reservations` ... still take bare `u32` / `&str` in their signatures (refactor when touched, section 7a.7).
-- [ ] Remove the DEV-ONLY `[patch.freesynergy]` for fs-kernel-interfaces 0.7.0 (the registry does not serve it yet; pin-only commit) and take registry versions when the DEV-ONLY line is gone; first CI run on the branch head (fmt, clippy, tests, the windows job).
+- [ ] Move legacy unit texts to typed ones: every stocked `Resource.unit` written before the typed unit (bare `kg`, `piece`, ...) becomes a `UnitRef` text (migration or typed field), so the stock port stops refusing it.
+- [ ] Remove the DEV-ONLY `[patch."https://github.com/FreeSynergy-Net/fs-crates"]` (git rev 41db408e) for fs-kernel-interfaces 0.7.0 (the registry does not serve it yet; pin-only commit) and take registry versions when the DEV-ONLY line is gone; first CI run on the branch head (fmt, clippy, tests, the windows job).
 - [ ] Program side: fs-resources becomes a pure description over this module (zero own code, section 12); the legacy repo is not changed here.
 
 Prepared with the help of an AI assistant (Claude).

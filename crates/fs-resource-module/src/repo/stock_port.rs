@@ -11,7 +11,7 @@
 //! start of the window asked for (a future window must not end holds that are still valid now).
 
 use async_trait::async_trait;
-use fs_kernel_types::{BasicValue, CheckedName, KindName, Reference, SpecificationRef, UnitRef};
+use fs_kernel_types::{BasicValue, KindName, Reference, SpecificationRef, UnitRef};
 use fs_objects::{Query, Timestamp};
 
 use super::handle::ResourceRepo;
@@ -28,20 +28,26 @@ fn subject(key: &HoldKey) -> String {
     format!("{STOCK_SUBJECT}{key}")
 }
 
-/// The unit a resource counts in: its unit text when that is a unit reference, else the legacy count of pieces.
+/// The unit a resource counts in: its unit text read as a unit reference; an EMPTY text is the legacy count of pieces. Any other text
+/// that is no unit reference (a bare `kg`) is refused, never counted as pieces (card: move legacy units to typed ones).
 fn unit_of(resource: &Resource) -> Result<UnitRef> {
+    if resource.unit.trim().is_empty() {
+        return UnitRef::ucum("{piece}")
+            .map_err(|_| Error::Invalid("the unit of the stock is not readable"));
+    }
     UnitRef::parse(&resource.unit)
-        .or_else(|_| UnitRef::ucum("{piece}"))
-        .map_err(|_| Error::Invalid("the unit of the stock is not readable"))
+        .map_err(|_| Error::Invalid("the unit of the stock is a legacy text, not a unit reference"))
 }
 
 impl ResourceRepo {
     /// The hold a confirmed reservation is, its amount counted in the unit of the stocked resource, its item read again from the
-    /// reference and the kind the hold wrote into `note`.
+    /// reference and its typed `item_kind` (a hold written before that member existed is a resource specification).
     async fn held_of(&self, r: &Reservation) -> Result<Held> {
         let unit = unit_of(&self.base_resource(r.resource).await?)?;
-        let kind = KindName::parse(&r.note)
-            .map_err(|_| Error::Invalid("a hold does not name the kind of its item"))?;
+        let kind = r
+            .item_kind
+            .clone()
+            .unwrap_or_else(KindName::resource_specification);
         let target = Reference::parse(&format!("urn:uuid:{}", r.resource))
             .map_err(|_| Error::Invalid("the resource has no reference"))?;
         let spec = SpecificationRef::from_reference(target, kind, self.kinds.as_ref())
@@ -131,6 +137,13 @@ impl Stock for ResourceRepo {
     ) -> Result<HoldVerdict> {
         let _write = self.lock.lock().await;
         self.sweep_locked((self.clock)()).await?;
+        // The unit comes first: a replay in another unit than the stock is no replay (the twin paths below ask the same resource).
+        let stocked = unit_of(&self.base_resource(item.resource()).await?)?;
+        if stocked != amount.measure().unit {
+            return Err(Error::Invalid(
+                "the amount is in another unit than the stock",
+            ));
+        }
         if let Some(r) = self.hold_under(key).await? {
             let same = r.resource == item.resource() && r.quantity == amount.units();
             return if same {
@@ -138,12 +151,6 @@ impl Stock for ResourceRepo {
             } else {
                 Err(Error::Conflict("this key already holds something else"))
             };
-        }
-        let stocked = unit_of(&self.base_resource(item.resource()).await?)?;
-        if stocked != amount.measure().unit {
-            return Err(Error::Invalid(
-                "the amount is in another unit than the stock",
-            ));
         }
         let r = self
             .new_request(
@@ -153,7 +160,8 @@ impl Stock for ResourceRepo {
                 window.until(),
                 &self.actor,
                 &subject(key),
-                &item.specification().kind().to_string(),
+                "",
+                Some(item.specification().kind().clone()),
             )
             .await?;
         let r = match self.confirm_request(r.id).await {

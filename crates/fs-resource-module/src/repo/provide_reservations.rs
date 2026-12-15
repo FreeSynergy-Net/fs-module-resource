@@ -58,7 +58,7 @@ impl Reservations for ResourceRepo {
         subject: &str,
         note: &str,
     ) -> Result<Reservation> {
-        self.new_request(resource, quantity, from, to, holder, subject, note)
+        self.new_request(resource, quantity, from, to, holder, subject, note, None)
             .await
     }
 

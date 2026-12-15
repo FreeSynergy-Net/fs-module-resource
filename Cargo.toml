@@ -11,7 +11,8 @@ license = "MIT OR Apache-2.0"
 # fs-rpc and fs-components need 1.89.
 rust-version = "1.89"
 
-# DEV-ONLY (CLAUDE.md section 4b): the registry does not serve fs-kernel-interfaces 0.7.0 yet; local worktree of origin/next/0.7.0 (41db408e).
-# The pin-only commit removes this patch and takes the registry version.
-[patch.freesynergy]
-fs-kernel-interfaces = { path = "/srv/FreeSynergy/.scratch/sonnet/c1/wt-kinterfaces-070/crates/fs-interfaces" }
+# DEV-ONLY (CLAUDE.md section 4b): the registry does not serve fs-kernel-interfaces 0.7.0 yet; patched to its git head 41db408e (origin/next/0.7.0).
+# This block MUST be removed by the pin-only commit, which takes the registry version.
+# The table is named by the registry index URL (the form the starter probe found; a second table form is ignored).
+[patch."https://github.com/FreeSynergy-Net/fs-crates"]
+fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "41db408e" }

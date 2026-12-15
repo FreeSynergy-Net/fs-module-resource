@@ -2,6 +2,7 @@
 //!
 //! Pattern: Value object — plain data; the state rules live in `state`, the arithmetic in `sweep`.
 
+use fs_kernel_types::KindName;
 use fs_objects::{ObjectId, Timestamp};
 use serde::{Deserialize, Serialize};
 
@@ -46,6 +47,10 @@ pub struct Reservation {
     pub note: String,
     /// Thing, room: how many came back so far. Material: how many were used.
     pub done: u32,
+    /// Stock holds: the kind of the item held (a typed member, never the note). `None` = written before this member existed; such a
+    /// hold reads as a `ResourceSpecification`.
+    #[serde(default, with = "super::item_kind")]
+    pub item_kind: Option<KindName>,
 }
 
 /// One stretch of time in which the same quantity is free.

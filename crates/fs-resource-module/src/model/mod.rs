@@ -5,6 +5,7 @@
 #[macro_use]
 mod names;
 mod capacity;
+pub(crate) mod item_kind;
 mod need;
 mod page;
 mod record;
