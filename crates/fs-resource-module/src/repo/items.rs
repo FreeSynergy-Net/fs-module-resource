@@ -4,7 +4,7 @@
 //! they write, so they run under the write lock and look at what is held through the sweep.
 
 use async_trait::async_trait;
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 use fs_objects::{ObjectId, Order, Query};
 
 use super::handle::ResourceRepo;

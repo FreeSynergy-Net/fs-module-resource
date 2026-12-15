@@ -16,9 +16,10 @@ name = "fs_resource_module"
 pedantic = { level = "warn", priority = -1 }
 
 [dependencies]
-# Legacy object store and contract at the tags of the moved source (fs-resources 307e45a8); porting to fs-objects 0.2 / fs-kernel-interfaces is a card (CHECKLIST.md).
-fs-objects = { git = "https://github.com/FreeSynergy/fs-objects", tag = "v0.0.6", version = "0.0.6" }
-fs-interfaces = { git = "https://github.com/FreeSynergy/fs-interfaces", tag = "v0.0.27", version = "0.0.27" }
+# Object store and contract (registry); ported from the legacy tags fs-objects 0.0.6 / fs-interfaces 0.0.27.
+fs-objects = { version = "0.3.0", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
@@ -27,4 +28,6 @@ async-trait = "0.1"
 tokio = { version = "1", features = ["sync", "rt"] }
 
 [dev-dependencies]
+# A fixed test owner for the stores (a store has an owner since fs-objects 0.3).
+fs-objects = { version = "0.3.0", registry = "freesynergy", features = ["testing"] }
 tokio = { version = "1", features = ["full"] }

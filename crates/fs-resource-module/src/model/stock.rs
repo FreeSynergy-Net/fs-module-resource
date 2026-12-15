@@ -1,13 +1,14 @@
 //! The values of the port `Stock`: what is held, under which key, until when, and the two answers.
 //!
 //! Pattern: Value object (parse, don't validate) - every value is checked once where it is made; the port never hands out a bare text or
-//! number the caller must interpret. Kit-dependent parts (the specification a stock is of, the amount as a measure) wait for fs-types
-//! 0.1.13: `StockItem` stands in for `SpecificationRef`, `StockAmount` for `Measure` (cards in CHECKLIST.md).
+//! number the caller must interpret. What stock is asked of is a `StockItem` (a `SpecificationRef`), how many a `StockAmount` (a `Measure`),
+//! see `stock_item.rs` and `stock_amount.rs`.
 
 use std::fmt;
 
-use fs_objects::{ObjectId, Timestamp};
+use fs_objects::Timestamp;
 
+use super::{Shortage, StockAmount, StockItem};
 use crate::error::{Error, Result};
 
 /// The key a hold is made under: the market's `Key{offer, position}` as one checked text. The same key held twice is one hold.
@@ -32,41 +33,6 @@ impl HoldKey {
 impl fmt::Display for HoldKey {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)
-    }
-}
-
-/// What stock is asked of: a resource. Stand-in for `SpecificationRef` until the kit exists (card).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct StockItem(ObjectId);
-
-impl StockItem {
-    /// The stock of this resource.
-    pub fn of(resource: ObjectId) -> Self {
-        Self(resource)
-    }
-
-    /// The resource.
-    pub fn resource(self) -> ObjectId {
-        self.0
-    }
-}
-
-/// How many are held: at least one. Stand-in for `Measure` until the kit exists (card).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct StockAmount(u32);
-
-impl StockAmount {
-    /// An amount; refused when zero.
-    pub fn new(count: u32) -> Result<Self> {
-        if count == 0 {
-            return Err(Error::Invalid("the quantity must not be zero"));
-        }
-        Ok(Self(count))
-    }
-
-    /// The count.
-    pub fn count(self) -> u32 {
-        self.0
     }
 }
 
@@ -108,30 +74,6 @@ pub struct Held {
     pub amount: StockAmount,
     /// How long it lives.
     pub window: HoldWindow,
-}
-
-/// Why a hold was refused. It says how many are free only when the seller shows stock (probing a stock level by repeated holds is the
-/// seller's business fact).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Shortage {
-    free: Option<u32>,
-}
-
-impl Shortage {
-    /// A shortage that tells nothing.
-    pub fn hidden() -> Self {
-        Self { free: None }
-    }
-
-    /// A shortage of a seller who shows stock.
-    pub fn shown(free: u32) -> Self {
-        Self { free: Some(free) }
-    }
-
-    /// How many were free, if the seller shows it.
-    pub fn free(self) -> Option<u32> {
-        self.free
-    }
 }
 
 /// The answer of `Stock::hold`.

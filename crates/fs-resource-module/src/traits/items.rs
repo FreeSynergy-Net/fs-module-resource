@@ -5,7 +5,7 @@
 //! explicit `Unsupported`. The Rust form of `Items` in `resources.capnp`.
 
 use async_trait::async_trait;
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 use fs_objects::ObjectId;
 
 use crate::error::Result;

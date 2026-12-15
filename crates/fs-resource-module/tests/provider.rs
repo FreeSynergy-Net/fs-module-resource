@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use common::{Roster, setup};
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 use fs_objects::{ObjectId, Timestamp};
 use fs_resource_module::{
     Allocation, Capacities, Capacity, Cursor, Error, FreePeriod, Items, Load, Need, Needs, Offer,

@@ -11,13 +11,14 @@
 //! start of the window asked for (a future window must not end holds that are still valid now).
 
 use async_trait::async_trait;
+use fs_kernel_types::{BasicValue, CheckedName, KindName, Reference, SpecificationRef, UnitRef};
 use fs_objects::{Query, Timestamp};
 
 use super::handle::ResourceRepo;
 use crate::error::{Error, Result};
 use crate::model::{
-    Held, HoldKey, HoldVerdict, HoldWindow, Released, Reservation, ReservationState, Shortage,
-    StockAmount, StockItem,
+    Held, HoldKey, HoldVerdict, HoldWindow, Released, Reservation, ReservationState, Resource,
+    Shortage, StockAmount, StockItem, free_measure,
 };
 use crate::state::Step;
 use crate::sweep::STOCK_SUBJECT;
@@ -27,17 +28,32 @@ fn subject(key: &HoldKey) -> String {
     format!("{STOCK_SUBJECT}{key}")
 }
 
-fn held_of(r: &Reservation) -> Result<Held> {
-    let key = HoldKey::parse(r.subject.trim_start_matches(STOCK_SUBJECT))?;
-    Ok(Held {
-        key,
-        item: StockItem::of(r.resource),
-        amount: StockAmount::new(r.quantity)?,
-        window: HoldWindow::new(r.from, r.to)?,
-    })
+/// The unit a resource counts in: its unit text when that is a unit reference, else the legacy count of pieces.
+fn unit_of(resource: &Resource) -> Result<UnitRef> {
+    UnitRef::parse(&resource.unit)
+        .or_else(|_| UnitRef::ucum("{piece}"))
+        .map_err(|_| Error::Invalid("the unit of the stock is not readable"))
 }
 
 impl ResourceRepo {
+    /// The hold a confirmed reservation is, its amount counted in the unit of the stocked resource, its item read again from the
+    /// reference and the kind the hold wrote into `note`.
+    async fn held_of(&self, r: &Reservation) -> Result<Held> {
+        let unit = unit_of(&self.base_resource(r.resource).await?)?;
+        let kind = KindName::parse(&r.note)
+            .map_err(|_| Error::Invalid("a hold does not name the kind of its item"))?;
+        let target = Reference::parse(&format!("urn:uuid:{}", r.resource))
+            .map_err(|_| Error::Invalid("the resource has no reference"))?;
+        let spec = SpecificationRef::from_reference(target, kind, self.kinds.as_ref())
+            .map_err(|_| Error::Invalid("the item of a hold is no specification"))?;
+        Ok(Held {
+            key: HoldKey::parse(r.subject.trim_start_matches(STOCK_SUBJECT))?,
+            item: StockItem::of(spec)?,
+            amount: StockAmount::counted(r.quantity, unit)?,
+            window: HoldWindow::new(r.from, r.to)?,
+        })
+    }
+
     /// Every confirmed hold under `key`, the oldest first (ids are time-ordered).
     async fn holds_under(&self, key: &HoldKey) -> Result<Vec<Reservation>> {
         let q = Query::new().with_index("subject", subject(key));
@@ -64,21 +80,23 @@ impl ResourceRepo {
         item: StockItem,
         amount: StockAmount,
     ) -> Result<HoldVerdict> {
-        if oldest.resource != item.resource() || oldest.quantity != amount.count() {
+        if oldest.resource != item.resource() || oldest.quantity != amount.units() {
             return Err(Error::Conflict("this key already holds something else"));
         }
         match self.require_reservation(oldest.id).await {
             Ok(now) if now.state == ReservationState::Confirmed => {
-                Ok(HoldVerdict::Held(held_of(&now)?))
+                Ok(HoldVerdict::Held(self.held_of(&now).await?))
             }
-            Ok(_) | Err(Error::Unknown(_)) => Ok(HoldVerdict::NotEnough(self.shortage(0))),
+            Ok(_) | Err(Error::Unknown(_)) => Ok(HoldVerdict::NotEnough(
+                self.shortage(0, amount.measure().unit.clone()),
+            )),
             Err(e) => Err(e),
         }
     }
 
-    fn shortage(&self, free: u32) -> Shortage {
+    fn shortage(&self, free: u32, unit: UnitRef) -> Shortage {
         if self.stock_shown {
-            Shortage::shown(free)
+            Shortage::shown(free_measure(free, unit))
         } else {
             Shortage::hidden()
         }
@@ -114,22 +132,28 @@ impl Stock for ResourceRepo {
         let _write = self.lock.lock().await;
         self.sweep_locked((self.clock)()).await?;
         if let Some(r) = self.hold_under(key).await? {
-            let same = r.resource == item.resource() && r.quantity == amount.count();
+            let same = r.resource == item.resource() && r.quantity == amount.units();
             return if same {
-                Ok(HoldVerdict::Held(held_of(&r)?))
+                Ok(HoldVerdict::Held(self.held_of(&r).await?))
             } else {
                 Err(Error::Conflict("this key already holds something else"))
             };
         }
+        let stocked = unit_of(&self.base_resource(item.resource()).await?)?;
+        if stocked != amount.measure().unit {
+            return Err(Error::Invalid(
+                "the amount is in another unit than the stock",
+            ));
+        }
         let r = self
             .new_request(
                 item.resource(),
-                amount.count(),
+                amount.units(),
                 window.from(),
                 window.until(),
                 &self.actor,
                 &subject(key),
-                "",
+                &item.specification().kind().to_string(),
             )
             .await?;
         let r = match self.confirm_request(r.id).await {
@@ -140,7 +164,9 @@ impl Stock for ResourceRepo {
                 if let Some(twin) = self.hold_under(key).await? {
                     return self.twin_answer(&twin, item, amount).await;
                 }
-                return Ok(HoldVerdict::NotEnough(self.shortage(free)));
+                return Ok(HoldVerdict::NotEnough(
+                    self.shortage(free, amount.measure().unit.clone()),
+                ));
             }
             Err(e) => return Err(e),
         };
@@ -155,9 +181,11 @@ impl Stock for ResourceRepo {
         let resource = self.require_resource(r.resource).await?;
         if let Err(Error::NotFree { free, .. }) = self.ensure_fits(&resource, &r).await {
             self.withdraw(&r).await?;
-            return Ok(HoldVerdict::NotEnough(self.shortage(free)));
+            return Ok(HoldVerdict::NotEnough(
+                self.shortage(free, amount.measure().unit.clone()),
+            ));
         }
-        Ok(HoldVerdict::Held(held_of(&r)?))
+        Ok(HoldVerdict::Held(self.held_of(&r).await?))
     }
 
     async fn release(&self, key: &HoldKey) -> Result<Released> {
@@ -172,11 +200,10 @@ impl Stock for ResourceRepo {
     }
 
     async fn held(&self, key: &HoldKey) -> Result<Option<Held>> {
-        self.hold_under(key)
-            .await?
-            .as_ref()
-            .map(held_of)
-            .transpose()
+        match self.hold_under(key).await? {
+            Some(r) => Ok(Some(self.held_of(&r).await?)),
+            None => Ok(None),
+        }
     }
 
     async fn sweep(&self, now: Timestamp) -> Result<usize> {

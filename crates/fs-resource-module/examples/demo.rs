@@ -13,9 +13,10 @@ fn hours(h: i64) -> Timestamp {
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    let store = Arc::new(TursoStore::open_in_memory().await?);
+    let store = Arc::new(TursoStore::open_with(":memory:", fs_objects::testing::options()).await?);
     // capacity and allocations live in a store of their own
-    let private = Arc::new(TursoStore::open_in_memory().await?);
+    let private =
+        Arc::new(TursoStore::open_with(":memory:", fs_objects::testing::options()).await?);
     let me = "https://example.org/people/ada";
     let repo = ResourceRepo::new(store.clone(), private.clone(), me).with_instance("example.org");
 

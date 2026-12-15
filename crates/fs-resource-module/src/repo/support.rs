@@ -3,7 +3,7 @@
 //! Pattern: Null Object (report) — one place that lists every capability id of the contract; the
 //! one that depends on a port says so plainly when the port is missing (ADR 0045).
 
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 
 use super::handle::ResourceRepo;
 

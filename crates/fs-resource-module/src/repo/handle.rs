@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use fs_kernel_types::{BaseKinds, PublishedKinds};
 use fs_objects::Timestamp;
 use fs_objects::traits::{ChangeFeed, ObjectQuery, ObjectRepository, UnloggedObjects};
 use tokio::sync::Mutex;
@@ -27,6 +28,8 @@ pub struct ResourceRepo {
     pub(super) stock_shown: bool,
     /// What time it is for `Stock::hold` (default: the system clock); a test or a replay sets its own.
     pub(super) clock: Arc<dyn Fn() -> Timestamp + Send + Sync>,
+    /// The kinds a stock item may be of (a hold names its specification by a typed reference, proven against these); default: the base kinds.
+    pub(super) kinds: Arc<dyn PublishedKinds + Send + Sync>,
     /// Serialises every write that reads first (confirm, change, set quantity, accepting an offer,
     /// capacity), so two cannot overbook or overlap together.
     pub(super) lock: Arc<Mutex<()>>,
@@ -52,6 +55,7 @@ impl ResourceRepo {
             page_size: 100,
             stock_shown: false,
             clock: Arc::new(chrono::Utc::now),
+            kinds: Arc::new(BaseKinds),
             lock: Arc::new(Mutex::new(())),
         }
     }
@@ -81,6 +85,13 @@ impl ResourceRepo {
     #[must_use]
     pub fn with_clock(mut self, clock: impl Fn() -> Timestamp + Send + Sync + 'static) -> Self {
         self.clock = Arc::new(clock);
+        self
+    }
+
+    /// The kinds a held item is read against (default: the base kinds; the service brings the published kinds with `Product`).
+    #[must_use]
+    pub fn with_kinds(mut self, kinds: Arc<dyn PublishedKinds + Send + Sync>) -> Self {
+        self.kinds = kinds;
         self
     }
 

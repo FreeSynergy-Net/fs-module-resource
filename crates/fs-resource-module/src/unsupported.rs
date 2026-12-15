@@ -2,7 +2,7 @@
 //!
 //! Pattern: Null Object — one place for the wording, so every default method answers alike (ADR 0045).
 
-use fs_interfaces::Unsupported;
+use fs_kernel_interfaces::Unsupported;
 
 use crate::error::Result;
 

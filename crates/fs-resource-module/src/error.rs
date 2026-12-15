@@ -57,5 +57,5 @@ pub enum Error {
     },
     /// The explicit "not possible" of a provider (ADR 0045).
     #[error(transparent)]
-    Unsupported(#[from] fs_interfaces::Unsupported),
+    Unsupported(#[from] fs_kernel_interfaces::Unsupported),
 }

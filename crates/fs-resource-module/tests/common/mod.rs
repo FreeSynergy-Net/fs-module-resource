@@ -9,10 +9,40 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use fs_kernel_types::{
+    BaseKinds, BasicValue, Decimal, KindName, Measure, Reference, SpecificationRef, UnitRef,
+};
 use fs_objects::{ObjectId, Timestamp, TursoStore};
 use fs_resource_module::{
     GroupLookup, Reservation, ReservationState, Resource, ResourceKind, ResourceRepo, Result,
+    StockAmount, StockItem,
 };
+
+/// The stock item of a resource: its `urn:uuid:` reference, read as a `ResourceSpecification`.
+pub fn item(resource: &Resource) -> StockItem {
+    let target = Reference::parse(&format!("urn:uuid:{}", resource.id)).unwrap();
+    let spec =
+        SpecificationRef::from_reference(target, KindName::resource_specification(), &BaseKinds)
+            .unwrap();
+    StockItem::of(spec).unwrap()
+}
+
+/// A whole number of pieces, the unit the test resources count in.
+pub fn pieces(count: i64) -> Measure {
+    Measure::new(Decimal::from_i64(count), UnitRef::ucum("{piece}").unwrap())
+}
+
+/// A stock amount of `count` pieces.
+pub fn amount(count: i64) -> StockAmount {
+    StockAmount::new(pieces(count)).unwrap()
+}
+
+/// A volatile store with the fixed test owner.
+async fn open_store() -> TursoStore {
+    TursoStore::open_with(":memory:", fs_objects::testing::options())
+        .await
+        .unwrap()
+}
 
 pub const ME: &str = "https://example.org/people/me";
 
@@ -33,8 +63,8 @@ impl std::ops::Deref for Stores {
 /// Two fresh in-memory stores.
 pub async fn stores() -> Stores {
     Stores {
-        main: Arc::new(TursoStore::open_in_memory().await.unwrap()),
-        private: Arc::new(TursoStore::open_in_memory().await.unwrap()),
+        main: Arc::new(open_store().await),
+        private: Arc::new(open_store().await),
     }
 }
 

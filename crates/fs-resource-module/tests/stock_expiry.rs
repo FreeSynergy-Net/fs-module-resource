@@ -3,10 +3,10 @@
 mod common;
 
 use common::twinning::Twinning;
-use common::{ME, Stores, make, stores, t};
+use common::{ME, Stores, amount, make, stores, t};
 use fs_resource_module::{
     Error, HoldKey, HoldVerdict, HoldWindow, ReservationState, ResourceKind, ResourceRepo, Stock,
-    StockAmount, StockItem,
+    StockItem,
 };
 
 /// A repo whose clock stands at hour 0 of the test calendar (the test times lie in the past of the system clock).
@@ -23,10 +23,6 @@ fn key(text: &str) -> HoldKey {
     HoldKey::parse(text).unwrap()
 }
 
-fn amount(n: u32) -> StockAmount {
-    StockAmount::new(n).unwrap()
-}
-
 fn window(from: i64, until: i64) -> HoldWindow {
     HoldWindow::new(t(from), t(until)).unwrap()
 }
@@ -34,12 +30,12 @@ fn window(from: i64, until: i64) -> HoldWindow {
 #[tokio::test]
 async fn m1_a_hold_for_a_future_window_does_not_end_a_valid_hold() {
     let (repo, _) = setup().await;
-    let item = StockItem::of(make(&repo, ResourceKind::Material, 1).await.id);
-    repo.hold(&key("a"), item, amount(1), window(0, 10))
+    let item = common::item(&make(&repo, ResourceKind::Material, 1).await);
+    repo.hold(&key("a"), item.clone(), amount(1), window(0, 10))
         .await
         .unwrap();
     let later = repo
-        .hold(&key("b"), item, amount(1), window(20, 30))
+        .hold(&key("b"), item.clone(), amount(1), window(20, 30))
         .await
         .unwrap();
     assert!(matches!(later, HoldVerdict::Held(_)));
@@ -49,7 +45,7 @@ async fn m1_a_hold_for_a_future_window_does_not_end_a_valid_hold() {
     );
     // And A still counts: a hold overlapping A is refused.
     assert!(matches!(
-        repo.hold(&key("c"), item, amount(1), window(5, 8))
+        repo.hold(&key("c"), item.clone(), amount(1), window(5, 8))
             .await
             .unwrap(),
         HoldVerdict::NotEnough(_)
@@ -59,13 +55,13 @@ async fn m1_a_hold_for_a_future_window_does_not_end_a_valid_hold() {
 #[tokio::test]
 async fn m3_a_hold_on_material_ends_at_its_window() {
     let (repo, _) = setup().await;
-    let item = StockItem::of(make(&repo, ResourceKind::Material, 1).await.id);
-    repo.hold(&key("abandoned"), item, amount(1), window(0, 2))
+    let item = common::item(&make(&repo, ResourceKind::Material, 1).await);
+    repo.hold(&key("abandoned"), item.clone(), amount(1), window(0, 2))
         .await
         .unwrap();
     // The clock stands at hour 0, so nothing was swept: the hold alone must not block the time after its window.
     assert!(matches!(
-        repo.hold(&key("after"), item, amount(1), window(2, 4))
+        repo.hold(&key("after"), item.clone(), amount(1), window(2, 4))
             .await
             .unwrap(),
         HoldVerdict::Held(_)
@@ -82,7 +78,7 @@ async fn twin_race(
 ) -> (Result<HoldVerdict, Error>, ResourceRepo, StockItem) {
     let s = stores().await;
     let two = repo_for(&s, "https://example.org/people/you");
-    let item = StockItem::of(make(&two, ResourceKind::Material, stock).await.id);
+    let item = common::item(&make(&two, ResourceKind::Material, stock).await);
     let pre = if older_twin {
         Some(
             two.reservations()
@@ -93,7 +89,7 @@ async fn twin_race(
                     t(24),
                     ME,
                     "stock:same",
-                    "",
+                    "ResourceSpecification",
                 )
                 .await
                 .unwrap(),
@@ -102,19 +98,20 @@ async fn twin_race(
         None
     };
     let other = two.clone();
+    let stocked = item.resource();
     let hook: common::twinning::Hook = Box::pin(async move {
         let r = match pre {
             Some(r) => r,
             None => other
                 .reservations()
                 .request(
-                    item.resource(),
+                    stocked,
                     twin_amount,
                     t(0),
                     t(24),
                     ME,
                     "stock:same",
-                    "",
+                    "ResourceSpecification",
                 )
                 .await
                 .unwrap(),
@@ -125,7 +122,9 @@ async fn twin_race(
     let one = ResourceRepo::new(wrapped, s.private.clone(), ME)
         .with_instance("example.org")
         .with_clock(|| t(0));
-    let verdict = one.hold(&key("same"), item, amount(1), window(0, 24)).await;
+    let verdict = one
+        .hold(&key("same"), item.clone(), amount(1), window(0, 24))
+        .await;
     (verdict, two, item)
 }
 
