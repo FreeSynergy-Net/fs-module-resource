@@ -61,3 +61,6 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. Tag fs-module-resource (library first, then service crate, release caller and metainfo.xml) · Needed before the marketplace program can pin it.
 - [ ] 21.12. Typed unit for legacy free-text units · Units written as free text fall back to piece units only when empty; any other text is refused, and a card asks to move legacy unit texts to typed ones (started) (decision needed)
 - [ ] 21.12. Typed wire schema for measures and a real product-to-seller link · The wire schema for measures and the link from product to seller resource are unbuilt cards
+- [ ] 21.12. Program capability key for the marketplace · use the existing key resources or a new key marketplace; resources lists what we have, while resource.stock.hold and siblings are module command keys, not program capabilities (decision needed)
+- [ ] 21.12. Interim guard for twin holds and clock fixes · fixes for the repository clock, twin holds under one key and stock expiry on materials are written and tested locally, CI not yet read (started)
+- [ ] 21.12. Stock hold window on materials · a hold on a material counts until sweep or release (legacy rule); decide whether that is fine for market holds (decision needed)
