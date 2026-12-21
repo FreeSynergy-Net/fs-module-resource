@@ -61,3 +61,9 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. Tag fs-module-resource (library first, then service crate, release caller and metainfo.xml) · Needed before the marketplace program can pin it.
 - [ ] 21.12. Typed unit for legacy free-text units · Units written as free text fall back to piece units only when empty; any other text is refused, and a card asks to move legacy unit texts to typed ones (started) (decision needed)
 - [ ] 21.12. Typed wire schema for measures and a real product-to-seller link · The wire schema for measures and the link from product to seller resource are unbuilt cards
+- [ ] 21.12. Program capability key for the marketplace · use the existing key resources or a new key marketplace; resources lists what we have, while resource.stock.hold and siblings are module command keys, not program capabilities (decision needed)
+- [ ] 21.12. Idempotent hold without a record identifier · hold is a set command that names no record; release or held of nothing answers unknown-record (404); retrying callers must read 404 as gone; confirm this or add a contract marker
+- [ ] 21.12. Interim guard for twin holds and clock fixes · fixes for the repository clock, twin holds under one key and stock expiry on materials are written and tested locally, CI not yet read (started)
+- [ ] 21.12. Service crate missing · the release file named a service crate that did not exist, so the release was switched to library; slice 2 adds the service crate and restores the module kind (started)
+- [ ] 21.12. Stock hold window on materials · a hold on a material counts until sweep or release (legacy rule); decide whether that is fine for market holds (decision needed)
+- [ ] 21.12. Stock port moved from legacy fs-resources · the hold, release and held port with expiry sweep and idempotent holds sits in the new module and waits for review and landing (started)
