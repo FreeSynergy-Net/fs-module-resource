@@ -40,3 +40,24 @@ These are the open items for this repo.
 - [ ] 2026-12-15 `SWEEP_EVERY` (60 s) becomes data (a setting read by the service), not a constant in code (section 7a.10).
 
 Prepared with the help of an AI assistant (Claude).
+- [ ] 21.12. Compare-and-set without conditional put in the object store · Two processes must not oversell; the store has no conditional put, so the interim is write under lock then verify after write (possible false not-enough answers) (decision needed)
+- [ ] 21.12. Empty unit means pieces on the wire · Whether an empty unit text (meaning pieces) is acceptable on the wire or unit must be required (decision needed)
+- [ ] 21.12. First CI run on a tag · release.yml is kind module naming fs-resource-service; only a local plan probe ran
+- [ ] 21.12. Fixed sample source in fs-module-resource, replacing the sample block of the marketplace description
+- [ ] 21.12. Holds are not logged · The service reports log level 1 (no change log, not revertible); level 2 rows are skipped
+- [ ] 21.12. Kit types for stock still missing from fs-types · Stock item and stock amount are stand-ins (specification reference, measure) because the kit types of fs-types 0.1.13 do not exist yet; the stand-ins must be replaced once the kit ships
+- [ ] 21.12. Legacy capability ids, index on holds, published kinds with product · Legacy capability identifiers are not served, holds have no index, and published kinds with product are open
+- [ ] 21.12. Module trait conformance for the service · The one module trait conformance check (every module implements the module trait) is open until the service crate exists
+- [ ] 21.12. Port conformance kit for stock · A kit run by every implementor of the stock port is open; only the resource repository implements it today
+- [ ] 21.12. Product and ProductGroup kinds · Product extends the resource specification (gtin, sku, mpn, brand); ProductGroup extends Product; planned, not built
+- [ ] 21.12. Product page and 3D view · the 3D view without a model shows "no 3D model yet"; members show their own barcode, price and stock; members without a look show the group's
+- [ ] 21.12. README lists only the module crate · Out of date; service crate is on main
+- [ ] 21.12. Real link from a shared Product to the seller's resource · Today the reference target is the urn:uuid of the resource (interim)
+- [ ] 21.12. Remove the development patch · Workspace patch is development only
+- [ ] 21.12. Resource module first main and service · first main created at b87efc80 with check red; the service slice 2 with msrv red waits for a MSRV decision
+- [ ] 21.12. Resource module slices (TP-2) · Port to fs-objects and interfaces 0.7 with stand-in types, then a service crate fs-resource-service, then release.yml back to module kind; product kinds; GTIN scope; open catalog import (started)
+- [ ] 21.12. Shortage shows zero · Shortage of zero shows "0" where it should show "unknown"
+- [ ] 21.12. Sweep interval as data · SWEEP_EVERY becomes data; replay ignores item kind
+- [ ] 21.12. Tag fs-module-resource (library first, then service crate, release caller and metainfo.xml) · Needed before the marketplace program can pin it.
+- [ ] 21.12. Typed unit for legacy free-text units · Units written as free text fall back to piece units only when empty; any other text is refused, and a card asks to move legacy unit texts to typed ones (started) (decision needed)
+- [ ] 21.12. Typed wire schema for measures and a real product-to-seller link · The wire schema for measures and the link from product to seller resource are unbuilt cards
