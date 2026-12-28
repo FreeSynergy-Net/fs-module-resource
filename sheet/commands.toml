@@ -25,7 +25,7 @@ words = [
   { word = "delete", human_only = true, expect = "required", ask = "resources.ask.delete-product" },
 ]
 field = [
-  { name = "gtin", basic = "text", label = "resources.gtin" },
+  { name = "gtin", basic = "gtin", label = "resources.gtin" },
   { name = "sku", basic = "text", label = "resources.sku" },
   { name = "mpn", basic = "text", label = "resources.mpn" },
   { name = "brand", basic = "text", label = "resources.brand" },
