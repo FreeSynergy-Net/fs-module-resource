@@ -64,7 +64,7 @@ Prepared with the help of an AI assistant (Claude).
 
 ## VG-3: Product and ProductGroup as kind sheets (C3, 28.12.2026; cut `.scratch/ideas/CUT-variants-and-galleries.md` D4/D5)
 
-- [x] Sheet source `catalog/kinds.toml`: `Product extends ResourceSpecification` (`gtin`, `sku`, `mpn`, `brand`, `group`), `ProductGroup extends Product` (`varies_by`, `product_group_id`); texts in `texts/en.mf2` (28.12.2026; source only, not read yet).
+- [x] Sheet source `catalog/kinds.toml`: `Product extends ResourceSpecification` (`gtin`, `sku`, `mpn`, `brand`, `group`), `ProductGroup extends ResourceSpecification` too (D4: a member is not a kind of its group; `group` is only a reference) (`varies_by`, `product_group_id`); texts in `texts/en.mf2` (28.12.2026; source only, not read yet).
 - [ ] The module data mode reads `catalog/kinds.toml` beside `commands.json` (today `fs-resource-service` reads only the commands; a module with commands AND kinds needs one source; ask c7 whether `commands.toml` replaces the committed JSON), then the host-side parent check of the two kinds.
 - [ ] German texts of the new words (Haiku translation, `texts/de.mf2`).
 - [ ] Member of a group (V4) resolves its fields over the field-state Prototype object of fs-types (`field_states`: inherit / own / empty; template rule = its own group): a member without own value shows the group's, with own its own, empty shows none (test T4). Needs the `group` reference read by the service.

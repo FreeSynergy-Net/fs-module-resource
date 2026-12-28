@@ -1,5 +1,5 @@
 # Source of the kind sheets of the resource module (VG-3, CUT-variants-and-galleries D4/D5): the kinds Product and ProductGroup as DATA on the object
-# layer, as the Model sheet of fs-module-model. Product extends ResourceSpecification (released, fs-types kit); ProductGroup extends Product.
+# layer, as the Model sheet of fs-module-model. Product extends ResourceSpecification (released, fs-types kit); ProductGroup extends ResourceSpecification (a member is NOT a kind of its group).
 # Only the difference to the parents is declared. Price, stock, condition and place are NOT here: they live in the seller's resource (review T3/T4).
 # A member of a group is a Product with a `group` reference (rule V4: own identity = own GTIN); a variant in the sense of rule 7a.8 (language, form
 # 2D/3D) is NOT a member: it lives inside the object as Depiction/Variants (fs-types), never gets a GTIN.
@@ -29,7 +29,7 @@ kind = "product-groups"
 object = "ProductGroup"
 names = "name"
 label = "resource.product-group"
-extends = ["Product"]
+extends = ["ResourceSpecification"]
 sets = [{ "set" = "records", version = 1 }, { "set" = "records.trash", version = 1 }, { "set" = "records.versions", version = 1 }]
 words = [
   { word = "delete", human_only = true, expect = "required", ask = "resource.ask.delete-group" },
