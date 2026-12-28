@@ -4,7 +4,15 @@
 # A member of a group is a Product with a `group` reference (rule V4: own identity = own GTIN); a variant in the sense of rule 7a.8 (language, form
 # 2D/3D) is NOT a member: it lives inside the object as Depiction/Variants (fs-types), never gets a GTIN.
 # Standards: schema.org Product, ProductGroup, hasVariant, variesBy, productGroupID, gtin, sku, mpn, brand.
-# Status: source only. It is read once the module data mode reads kind sheets of a module that also has commands (card in CHECKLIST.md).
+# Shape: HYBRID (C7, tool main 07eef3e2): Cargo crates at the root plus this sheet; the gate `fs-blueprint commands --check` refuses a committed generated file for this part.
+module = "resource"
+contract = "resource"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["products", "product-groups"]
+commands = []
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.7.0" }]
 
 [[kinds]]
 kind = "products"
