@@ -61,3 +61,12 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. Tag fs-module-resource (library first, then service crate, release caller and metainfo.xml) · Needed before the marketplace program can pin it.
 - [ ] 21.12. Typed unit for legacy free-text units · Units written as free text fall back to piece units only when empty; any other text is refused, and a card asks to move legacy unit texts to typed ones (started) (decision needed)
 - [ ] 21.12. Typed wire schema for measures and a real product-to-seller link · The wire schema for measures and the link from product to seller resource are unbuilt cards
+
+## VG-3: Product and ProductGroup as kind sheets (C3, 28.12.2026; cut `.scratch/ideas/CUT-variants-and-galleries.md` D4/D5)
+
+- [x] Sheet source `catalog/kinds.toml`: `Product extends ResourceSpecification` (`gtin`, `sku`, `mpn`, `brand`, `group`), `ProductGroup extends Product` (`varies_by`, `product_group_id`); texts in `texts/en.mf2` (28.12.2026; source only, not read yet).
+- [ ] The module data mode reads `catalog/kinds.toml` beside `commands.json` (today `fs-resource-service` reads only the commands; a module with commands AND kinds needs one source; ask c7 whether `commands.toml` replaces the committed JSON), then the host-side parent check of the two kinds.
+- [ ] German texts of the new words (Haiku translation, `texts/de.mf2`).
+- [ ] Member of a group (V4) resolves its fields over the field-state Prototype object of fs-types (`field_states`: inherit / own / empty; template rule = its own group): a member without own value shows the group's, with own its own, empty shows none (test T4). Needs the `group` reference read by the service.
+- [ ] `hasVariant` on the wire = the members of a group (schema.org); the internal word "variant" (rule 7a.8, `Depiction`) is never a member; mapped when the AS2 view of Product is written (test T5: members have own GTINs, variants never get one).
+- [ ] Look of a product (2D picture / 3D model): the field `depiction` as a `Depiction` of fs-types (`Medium` axis) once the sheet reader supports a media-set field; galleries (fs-galleries) ask `show(&Surroundings)`.
