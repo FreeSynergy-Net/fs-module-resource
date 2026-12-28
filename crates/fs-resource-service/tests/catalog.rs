@@ -11,6 +11,8 @@ use serde_json::Value;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");
+/// The kind sheet (Product, ProductGroup): its labels and questions are words of the module too.
+const SHEET: &str = include_str!("../../../sheet/commands.toml");
 
 fn commands() -> Vec<Value> {
     let root: Value = serde_json::from_str(COMMANDS).unwrap();
@@ -54,13 +56,21 @@ fn ids(text: &str) -> BTreeSet<String> {
 
 #[test]
 fn the_words_pair_up_and_cover_every_label_of_the_commands_and_the_fields() {
-    // `resource` and `resources.stock` name the module and the object of the commands.
+    // `resources` and `resources.stock` name the module and the object of the commands.
     let mut labels = BTreeSet::from(["resources".to_owned(), "resources.stock".to_owned()]);
     for c in commands() {
         labels.extend(c["label"].as_str().map(str::to_owned));
         for p in c["params"].as_array().unwrap() {
             for key in ["group", "hint", "label"] {
                 labels.extend(p[key].as_str().map(str::to_owned));
+            }
+        }
+    }
+    // every quoted `resources.<word>` of the kind sheet is a label or a question of it
+    for line in SHEET.lines().filter(|l| !l.trim_start().starts_with('#')) {
+        for part in line.split('"').skip(1).step_by(2) {
+            if part.starts_with("resources.") {
+                labels.insert(part.to_owned());
             }
         }
     }

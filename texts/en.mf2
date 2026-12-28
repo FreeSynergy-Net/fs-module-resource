@@ -1,5 +1,5 @@
 # Words of the resource module (Unicode MessageFormat 2). One entry per label of catalog/commands.json.
-resource = Resource
+resources = Resources
 resources.stock = Stock
 resources.stock.hold = Hold stock
 resources.stock.release = Release a hold
