@@ -12,7 +12,7 @@ These are the open items for this repo.
 - [x] `StockItem` (a resource id today) becomes `SpecificationRef` (T5); `StockAmount` (a count today) becomes `Measure` (T7, with `Quantity::scaled`) (2026-12-15; `Quantity::scaled` is not needed by the port, the amount is a whole count; scaling is the recipe's).
 - [ ] A real link from a shared Product (`SpecificationRef`) to the seller's resource: today the target of the reference IS the `urn:uuid:` of the resource (interim, `StockItem::of`); the service decides the link (a field on the resource).
 - [ ] The resource unit is free text in the legacy `Resource.unit`; read as `UnitRef`; an EMPTY text counts as `ucum:{piece}`, any other unreadable text (a bare `kg`) is refused by the stock port. A typed unit on the resource (and `Measure` in the wire schema, D5b, append only) replaces the reading.
-- [ ] Kind `Product` extends `RESOURCE_SPECIFICATION` (`gtin`, `sku`, `mpn`, `brand`), kind `ProductGroup` extends `Product` (`variesBy`, `productGroupID`), declared on the module sheet; price, stock, condition and place stay in the seller's resource (T3, T4).
+- [ ] Kind `Product` extends `RESOURCE_SPECIFICATION` (`gtin`, `sku`, `mpn`, `brand`), kind `ProductGroup` extends `RESOURCE_SPECIFICATION` too (a member is not a kind of its group) (`variesBy`, `productGroupID`), declared on the module sheet; price, stock, condition and place stay in the seller's resource (T3, T4).
 - [ ] `Gtin` scope (Global / Restricted, P1): the shared-Product match uses Global GTINs only; test row: two sellers with the same 2x-prefix number get two Products.
 - [ ] Shared Products come from an open catalog import (P2), never founded by a first seller: a connection/format package card.
 
@@ -49,7 +49,7 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] 21.12. Legacy capability ids, index on holds, published kinds with product · Legacy capability identifiers are not served, holds have no index, and published kinds with product are open
 - [ ] 21.12. Module trait conformance for the service · The one module trait conformance check (every module implements the module trait) is open until the service crate exists
 - [ ] 21.12. Port conformance kit for stock · A kit run by every implementor of the stock port is open; only the resource repository implements it today
-- [ ] 21.12. Product and ProductGroup kinds · Product extends the resource specification (gtin, sku, mpn, brand); ProductGroup extends Product; planned, not built
+- [ ] 21.12. Product and ProductGroup kinds · Product extends the resource specification (gtin, sku, mpn, brand); ProductGroup extends the resource specification too (not Product); planned, not built
 - [ ] 21.12. Product page and 3D view · the 3D view without a model shows "no 3D model yet"; members show their own barcode, price and stock; members without a look show the group's
 - [ ] 21.12. README lists only the module crate · Out of date; service crate is on main
 - [ ] 21.12. Real link from a shared Product to the seller's resource · Today the reference target is the urn:uuid of the resource (interim)
