@@ -10,12 +10,12 @@ contract = "resource"
 contract_version = "0.1.0"
 scope = "own-contract"
 form_source_level = 2
-provides = ["products", "product-groups"]
+provides = ["product", "product-group"]
 commands = []
 requires = [{ "module" = "person", "required" = true, "at_least" = "0.7.0" }]
 
 [[kinds]]
-kind = "products"
+kind = "product"
 object = "Product"
 names = "name"
 label = "resource.product"
@@ -33,7 +33,7 @@ field = [
 ]
 
 [[kinds]]
-kind = "product-groups"
+kind = "product-group"
 object = "ProductGroup"
 names = "name"
 label = "resource.product-group"
