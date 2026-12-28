@@ -13,7 +13,7 @@
         "until"
       ],
       "actions": [
-        "resource.stock.release"
+        "resources.stock.release"
       ]
     },
     "fields": {

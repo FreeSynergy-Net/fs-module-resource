@@ -15,11 +15,11 @@ use fs_resource_module::{
 
 /// Every capability id named in `resources.capnp` (v0.20.0).
 const CONTRACT: [&str; 18] = [
-    "resource.create",
-    "resource.edit",
-    "resource.delete",
-    "resource.read",
-    "resource.subscribe",
+    "resources.create",
+    "resources.edit",
+    "resources.delete",
+    "resources.read",
+    "resources.subscribe",
     "reservation.request",
     "reservation.decide",
     "reservation.read",
@@ -64,7 +64,7 @@ struct ReadOnly;
 impl Items for ReadOnly {
     fn capabilities(&self) -> Capabilities {
         let mut c = Capabilities::new("read-only");
-        c.supported("resource.read");
+        c.supported("resources.read");
         c
     }
     async fn get(&self, _: ObjectId) -> Result<Option<Resource>> {
@@ -151,14 +151,14 @@ async fn what_a_provider_does_not_override_says_unsupported() {
     let p = ReadOnly;
     says(
         Items::create(&p, ResourceKind::Thing, "x", 1, "", "", "").await,
-        "resource.create",
+        "resources.create",
     );
     says(
         Items::edit(&p, id, "x", "", "", "", &[]).await,
-        "resource.edit",
+        "resources.edit",
     );
-    says(Items::set_quantity(&p, id, 1, 2).await, "resource.edit");
-    says(Items::delete(&p, id).await, "resource.delete");
+    says(Items::set_quantity(&p, id, 1, 2).await, "resources.edit");
+    says(Items::delete(&p, id).await, "resources.delete");
     says(
         Reservations::request(&p, id, 1, t0, t0, "h", "", "").await,
         "reservation.request",

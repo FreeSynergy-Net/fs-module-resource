@@ -1,5 +1,5 @@
 //! The resource module as a `ModuleCore` for `fs_rpc::Guarded`: the form `single-record` (one hold) and the commands
-//! `resource.stock.hold`, `resource.stock.release` and `resource.stock.held`, and nothing else.
+//! `resources.stock.hold`, `resources.stock.release` and `resources.stock.held`, and nothing else.
 //!
 //! Pattern: Adapter - binds `FormSource` (`page`, `invoke`) to the port `Stock` (generic, so every provider of the port runs the very
 //! same core). Tell, don't ask: a command tells the port what is wanted and answers yes or not enough. The order check -> change -> report

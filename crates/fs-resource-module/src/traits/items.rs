@@ -36,7 +36,7 @@ pub trait Items: Send + Sync {
         _owner: &str,
         _place: &str,
     ) -> Result<Resource> {
-        not_possible("resource.create")
+        not_possible("resources.create")
     }
     /// `resource.edit`: replace name, unit, owner, place and labels.
     async fn edit(
@@ -48,7 +48,7 @@ pub trait Items: Send + Sync {
         _place: &str,
         _labels: &[String],
     ) -> Result<Resource> {
-        not_possible("resource.edit")
+        not_possible("resources.edit")
     }
     /// `resource.edit`: refused if `expected` is not the current quantity, or if `quantity` would be
     /// less than what is held.
@@ -58,10 +58,10 @@ pub trait Items: Send + Sync {
         _expected: u32,
         _quantity: u32,
     ) -> Result<Resource> {
-        not_possible("resource.edit")
+        not_possible("resources.edit")
     }
     /// `resource.delete`: refused while a confirmed reservation exists.
     async fn delete(&self, _id: ObjectId) -> Result<()> {
-        not_possible("resource.delete")
+        not_possible("resources.delete")
     }
 }

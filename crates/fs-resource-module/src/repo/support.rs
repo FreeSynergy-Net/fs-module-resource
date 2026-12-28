@@ -9,11 +9,11 @@ use super::handle::ResourceRepo;
 
 /// Capability ids that `ResourceRepo` always provides.
 const SUPPORTED: [&str; 17] = [
-    "resource.create",
-    "resource.edit",
-    "resource.delete",
-    "resource.read",
-    "resource.subscribe",
+    "resources.create",
+    "resources.edit",
+    "resources.delete",
+    "resources.read",
+    "resources.subscribe",
     "reservation.request",
     "reservation.decide",
     "reservation.read",

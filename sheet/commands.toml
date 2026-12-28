@@ -5,8 +5,8 @@
 # 2D/3D) is NOT a member: it lives inside the object as Depiction/Variants (fs-types), never gets a GTIN.
 # Standards: schema.org Product, ProductGroup, hasVariant, variesBy, productGroupID, gtin, sku, mpn, brand.
 # Shape: HYBRID (C7, tool main 07eef3e2): Cargo crates at the root plus this sheet; the gate `fs-blueprint commands --check` refuses a committed generated file for this part.
-module = "resource"
-contract = "resource"
+module = "resources"
+contract = "resources"
 contract_version = "0.1.0"
 scope = "own-contract"
 form_source_level = 2
@@ -18,31 +18,31 @@ requires = [{ "module" = "person", "required" = true, "at_least" = "0.7.0" }]
 kind = "product"
 object = "Product"
 names = "name"
-label = "resource.product"
+label = "resources.product"
 extends = ["ResourceSpecification"]
 sets = [{ "set" = "records", version = 1 }, { "set" = "records.trash", version = 1 }, { "set" = "records.versions", version = 1 }]
 words = [
-  { word = "delete", human_only = true, expect = "required", ask = "resource.ask.delete-product" },
+  { word = "delete", human_only = true, expect = "required", ask = "resources.ask.delete-product" },
 ]
 field = [
-  { name = "gtin", basic = "text", label = "resource.gtin" },
-  { name = "sku", basic = "text", label = "resource.sku" },
-  { name = "mpn", basic = "text", label = "resource.mpn" },
-  { name = "brand", basic = "text", label = "resource.brand" },
-  { name = "group", basic = "reference", target = "ProductGroup", label = "resource.group" },
+  { name = "gtin", basic = "text", label = "resources.gtin" },
+  { name = "sku", basic = "text", label = "resources.sku" },
+  { name = "mpn", basic = "text", label = "resources.mpn" },
+  { name = "brand", basic = "text", label = "resources.brand" },
+  { name = "group", basic = "reference", target = "ProductGroup", label = "resources.group" },
 ]
 
 [[kinds]]
 kind = "product-group"
 object = "ProductGroup"
 names = "name"
-label = "resource.product-group"
+label = "resources.product-group"
 extends = ["ResourceSpecification"]
 sets = [{ "set" = "records", version = 1 }, { "set" = "records.trash", version = 1 }, { "set" = "records.versions", version = 1 }]
 words = [
-  { word = "delete", human_only = true, expect = "required", ask = "resource.ask.delete-group" },
+  { word = "delete", human_only = true, expect = "required", ask = "resources.ask.delete-group" },
 ]
 field = [
-  { name = "varies_by", basic = "text", multiple = true, label = "resource.varies-by" },
-  { name = "product_group_id", basic = "text", label = "resource.product-group-id" },
+  { name = "varies_by", basic = "text", multiple = true, label = "resources.varies-by" },
+  { name = "product_group_id", basic = "text", label = "resources.product-group-id" },
 ]

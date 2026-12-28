@@ -1,7 +1,7 @@
 {
-  "module": "resource",
+  "module": "resources",
   "version": "0.0.1",
-  "contract": "resource",
+  "contract": "resources",
   "contract_version": "0.1.0",
   "scope": "own-contract",
   "form_source_level": 1,
@@ -14,92 +14,92 @@
   ],
   "commands": [
     {
-      "capability": "resource.stock.hold",
+      "capability": "resources.stock.hold",
       "object": "Stock",
       "activity": "Create",
       "call": "FormSource.invoke",
-      "label": "resource.stock.hold",
+      "label": "resources.stock.hold",
       "access": "write",
       "params": [
         {
           "path": "key",
           "type": "text",
-          "label": "resource.param.key",
+          "label": "resources.param.key",
           "order": 1,
           "required": true
         },
         {
           "path": "item",
           "type": "text",
-          "label": "resource.param.item",
+          "label": "resources.param.item",
           "order": 2,
           "required": true
         },
         {
           "path": "amount",
           "type": "number",
-          "label": "resource.param.amount",
+          "label": "resources.param.amount",
           "order": 3,
           "required": true
         },
         {
           "path": "unit",
           "type": "text",
-          "label": "resource.param.unit",
-          "hint": "resource.hint.unit",
+          "label": "resources.param.unit",
+          "hint": "resources.hint.unit",
           "order": 4
         },
         {
           "path": "kind",
           "type": "text",
-          "label": "resource.param.kind",
-          "hint": "resource.hint.kind",
+          "label": "resources.param.kind",
+          "hint": "resources.hint.kind",
           "order": 5
         },
         {
           "path": "from",
           "type": "text",
-          "label": "resource.param.from",
+          "label": "resources.param.from",
           "order": 6,
           "required": true
         },
         {
           "path": "until",
           "type": "text",
-          "label": "resource.param.until",
+          "label": "resources.param.until",
           "order": 7,
           "required": true
         }
       ]
     },
     {
-      "capability": "resource.stock.release",
+      "capability": "resources.stock.release",
       "object": "Stock",
       "activity": "Delete",
       "call": "FormSource.invoke",
-      "label": "resource.stock.release",
+      "label": "resources.stock.release",
       "access": "write",
       "params": [
         {
           "path": "key",
           "type": "text",
-          "label": "resource.param.key",
+          "label": "resources.param.key",
           "order": 1
         }
       ]
     },
     {
-      "capability": "resource.stock.held",
+      "capability": "resources.stock.held",
       "object": "Stock",
       "activity": "Read",
       "call": "FormSource.invoke",
-      "label": "resource.stock.held",
+      "label": "resources.stock.held",
       "access": "read",
       "params": [
         {
           "path": "key",
           "type": "text",
-          "label": "resource.param.key",
+          "label": "resources.param.key",
           "order": 1
         }
       ]

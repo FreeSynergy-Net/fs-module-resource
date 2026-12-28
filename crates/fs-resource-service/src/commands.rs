@@ -1,4 +1,4 @@
-//! The three commands of the module: `resource.stock.hold`, `resource.stock.release`, `resource.stock.held`.
+//! The three commands of the module: `resources.stock.hold`, `resources.stock.release`, `resources.stock.held`.
 //!
 //! Pattern: Command (one method per command over the port `Stock`) - the text values of the wire checked into the values of the module
 //! once (`args.rs`), a failure of the port as a `Refusal`. The actor is the connection, never an argument; whether the caller may is

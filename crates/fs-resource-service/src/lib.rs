@@ -1,10 +1,10 @@
 //! `fs-resource-service`: the module resource as a service (one process per person) over fs-rpc. It serves the form source of the module
 //! `resource` as `Guarded<ResourceCore<S>>` (rights: the owner only): the form `single-record@1.2.0` (one hold, scope = its key) and the
-//! commands `resource.stock.hold`, `resource.stock.release` and `resource.stock.held`, all three told to the port `Stock` of
+//! commands `resources.stock.hold`, `resources.stock.release` and `resources.stock.held`, all three told to the port `Stock` of
 //! `fs-resource-module`. The expired holds are swept on a timer by the service (`Sweeper`).
 //!
 //! Nobody names the actor: the connection only decides who may call, the owner is the person "me" of the module person (the service
-//! stays up and says `not-set-up-yet` until it exists). The legacy capability ids (`resource.create` ...) are not served here yet (a card).
+//! stays up and says `not-set-up-yet` until it exists). The legacy capability ids (`resources.create` ...) are not served here yet (a card).
 //!
 //! Pattern: Facade - this file only declares modules and re-exports.
 

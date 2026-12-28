@@ -46,7 +46,7 @@ fn hold_args<'a>(
 async fn hold(s: &form_source::Client, key: &str, args: &[(&str, &str)]) -> common::Answer {
     let mut all = vec![("key", key)];
     all.extend_from_slice(args);
-    invoke(s, "resource.stock.hold", "", &all).await
+    invoke(s, "resources.stock.hold", "", &all).await
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -60,7 +60,7 @@ async fn a_hold_is_made_read_back_and_released() {
             ("stock-held", "")
         );
 
-        let held = invoke(s, "resource.stock.held", "o1:1", &[]).await;
+        let held = invoke(s, "resources.stock.held", "o1:1", &[]).await;
         assert_eq!(
             (held.text.as_str(), held.record.as_str()),
             ("stock-held", "o1:1")
@@ -69,17 +69,17 @@ async fn a_hold_is_made_read_back_and_released() {
         let row = &shown.rows[0];
         assert_eq!(common::field(row, "amount"), "3 piece");
         assert_eq!(common::field(row, "item"), item);
-        assert_eq!(row.1, ["resource.stock.release"]);
+        assert_eq!(row.1, ["resources.stock.release"]);
 
-        let gone = invoke(s, "resource.stock.release", "o1:1", &[]).await;
+        let gone = invoke(s, "resources.stock.release", "o1:1", &[]).await;
         assert_eq!(gone.text, "stock-released");
         // nothing is held any more: the contract says unknown-record, for the release again, the look-up and the form
-        let again = invoke(s, "resource.stock.release", "o1:1", &[]).await;
+        let again = invoke(s, "resources.stock.release", "o1:1", &[]).await;
         assert!(
             again.failed && again.kind == "form-source-unknown-record",
             "{again:?}"
         );
-        let none = invoke(s, "resource.stock.held", "o1:1", &[]).await;
+        let none = invoke(s, "resources.stock.held", "o1:1", &[]).await;
         assert!(
             none.failed && none.kind == "form-source-unknown-record",
             "{none:?}"
@@ -134,18 +134,18 @@ async fn bad_arguments_are_refused_with_their_field() {
         }
         let unknown = invoke(
             s,
-            "resource.stock.hold",
+            "resources.stock.hold",
             "",
             &[("key", "k"), ("colour", "red")],
         )
         .await;
         assert!(unknown.failed, "{unknown:?}");
-        let blank = invoke(s, "resource.stock.release", "", &[]).await;
+        let blank = invoke(s, "resources.stock.release", "", &[]).await;
         assert!(blank.failed && blank.detail.starts_with("key"), "{blank:?}");
-        let twice = invoke(s, "resource.stock.release", "a", &[("key", "b")]).await;
+        let twice = invoke(s, "resources.stock.release", "a", &[("key", "b")]).await;
         assert!(twice.failed, "{twice:?}");
         // nothing was held by all this
-        assert!(invoke(s, "resource.stock.held", "k", &[]).await.failed);
+        assert!(invoke(s, "resources.stock.held", "k", &[]).await.failed);
     });
 }
 

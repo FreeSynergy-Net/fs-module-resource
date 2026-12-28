@@ -30,7 +30,7 @@ impl ModuleService for ResourceModule {
 
     fn about(&self) -> About {
         About(
-            "Serves the form source of the module resource (form single-record; commands resource.stock.hold, resource.stock.release, resource.stock.held) and sweeps expired holds; the actor is the connection.",
+            "Serves the form source of the module resources (form single-record; commands resources.stock.hold, resource.stock.release, resource.stock.held) and sweeps expired holds; the actor is the connection.",
         )
     }
 }

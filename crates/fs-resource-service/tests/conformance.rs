@@ -60,7 +60,7 @@ impl FormSourceFixture for Resource {
 
     fn commands(&self) -> Vec<DeclaredCommand> {
         read_commands(fs_resource_service::COMMANDS, |key| {
-            if key == "resource.stock.hold" {
+            if key == "resources.stock.hold" {
                 CommandKind::Set
             } else {
                 CommandKind::Record
@@ -71,7 +71,7 @@ impl FormSourceFixture for Resource {
 
     fn samples(&self) -> Vec<Sample> {
         let a = |k: &str, v: &str| (k.to_owned(), v.to_owned());
-        let mut hold = Sample::new("resource.stock.hold", "");
+        let mut hold = Sample::new("resources.stock.hold", "");
         hold.args = vec![
             a("key", "made"),
             a("item", &self.item),
@@ -81,12 +81,12 @@ impl FormSourceFixture for Resource {
         ];
         // idempotent on its key: it makes no record with an id of its own (see `commands.rs`)
         hold.makes_record = false;
-        let mut release = Sample::new("resource.stock.release", SEEDED);
+        let mut release = Sample::new("resources.stock.release", SEEDED);
         release.verify = Verify::Gone {
             form: FORM.into(),
             record: SEEDED.into(),
         };
-        let mut look_up = Sample::new("resource.stock.held", SEEDED);
+        let mut look_up = Sample::new("resources.stock.held", SEEDED);
         look_up.makes_record = true; // it names the hold it found
         vec![hold, look_up, release]
     }
@@ -117,7 +117,7 @@ async fn the_suite_of_module_v1_passes_on_the_resource_service() {
                 ("until", &when(24)),
             ];
             assert!(
-                !invoke(&c.client, "resource.stock.hold", "", &seeded)
+                !invoke(&c.client, "resources.stock.hold", "", &seeded)
                     .await
                     .failed
             );
@@ -135,7 +135,7 @@ async fn the_suite_of_module_v1_passes_on_the_resource_service() {
                     [
                         "T source type",
                         "6 unknown scope at watch",
-                        "9 resource.stock.",
+                        "9 resources.stock.",
                         "11 forbidden",
                         "20 blob",
                         "L2-",

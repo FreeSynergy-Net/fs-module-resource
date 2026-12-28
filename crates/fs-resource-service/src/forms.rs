@@ -9,19 +9,19 @@ use fs_kernel_interfaces::forms::parse_key;
 use fs_kernel_interfaces::module::{NamedKind, Refusal};
 
 /// Who the service says it is in `hello`: the module name and the contract.
-pub const PROVIDER: &str = "resource";
-/// The module name of the socket and the data folder (`resource.sock`).
-pub const PROGRAM: &str = "resource";
+pub const PROVIDER: &str = "resources";
+/// The module name of the socket and the data folder (`resources.sock`).
+pub const PROGRAM: &str = "resources";
 /// The level of `FormSource` this core says: 1 = page and invoke (nothing is logged for taking back yet).
 pub const LEVEL: u32 = 1;
 /// One hold (scope = its key); `catalog/forms.json` declares it as `1.2.0`.
 pub const FORM_RECORD: &str = "single-record@1.2.0";
-/// `resource.stock.hold`: hold an amount of an item for a window under a key.
-pub const COMMAND_HOLD: &str = "resource.stock.hold";
-/// `resource.stock.release`: let go of the hold under a key.
-pub const COMMAND_RELEASE: &str = "resource.stock.release";
-/// `resource.stock.held`: the hold under a key, if there is one (read).
-pub const COMMAND_HELD: &str = "resource.stock.held";
+/// `resources.stock.hold`: hold an amount of an item for a window under a key.
+pub const COMMAND_HOLD: &str = "resources.stock.hold";
+/// `resources.stock.release`: let go of the hold under a key.
+pub const COMMAND_RELEASE: &str = "resources.stock.release";
+/// `resources.stock.held`: the hold under a key, if there is one (read).
+pub const COMMAND_HELD: &str = "resources.stock.held";
 
 /// The form a key `name@x.y` or `name@x.y.z` names (the patch does not count), if this module draws it.
 pub(crate) fn serves(form: &str) -> bool {

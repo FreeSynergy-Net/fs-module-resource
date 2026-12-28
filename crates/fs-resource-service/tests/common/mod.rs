@@ -77,7 +77,7 @@ pub fn item(thing: &Resource) -> String {
     format!("urn:uuid:{}", thing.id)
 }
 
-/// A service over `repo` for `owner`, on `resource.sock` in `dir`; `actor` says person or bot. The rules are those of `me()`.
+/// A service over `repo` for `owner`, on `resources.sock` in `dir`; `actor` says person or bot. The rules are those of `me()`.
 pub async fn serve(
     repo: ResourceRepo,
     dir: &std::path::Path,
@@ -86,7 +86,7 @@ pub async fn serve(
 ) -> (std::path::PathBuf, oneshot::Sender<()>) {
     let core = ResourceCore::new(repo, Box::new(OwnerOnly::new(me())));
     let service = ResourceService::guarding(core, Ports::new(actor, FixedPerson(owner)), |_| {});
-    let socket = dir.join("resource.sock");
+    let socket = dir.join("resources.sock");
     let bound = fs_rpc::bind_socket(&socket).await.unwrap();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::task::spawn_local(async move {

@@ -54,8 +54,8 @@ fn ids(text: &str) -> BTreeSet<String> {
 
 #[test]
 fn the_words_pair_up_and_cover_every_label_of_the_commands_and_the_fields() {
-    // `resource` and `resource.stock` name the module and the object of the commands.
-    let mut labels = BTreeSet::from(["resource".to_owned(), "resource.stock".to_owned()]);
+    // `resource` and `resources.stock` name the module and the object of the commands.
+    let mut labels = BTreeSet::from(["resources".to_owned(), "resources.stock".to_owned()]);
     for c in commands() {
         labels.extend(c["label"].as_str().map(str::to_owned));
         for p in c["params"].as_array().unwrap() {
@@ -65,11 +65,11 @@ fn the_words_pair_up_and_cover_every_label_of_the_commands_and_the_fields() {
         }
     }
     for label in [
-        "resource.key",
-        "resource.item",
-        "resource.amount",
-        "resource.from",
-        "resource.until",
+        "resources.key",
+        "resources.item",
+        "resources.amount",
+        "resources.from",
+        "resources.until",
     ] {
         labels.insert(label.to_owned());
     }
@@ -103,9 +103,9 @@ fn the_arguments_a_command_takes_are_the_parameters_of_the_file() {
             .collect()
     };
     assert_eq!(
-        names("resource.stock.hold"),
+        names("resources.stock.hold"),
         ["key", "item", "amount", "unit", "kind", "from", "until"]
     );
-    assert_eq!(names("resource.stock.release"), ["key"]);
-    assert_eq!(names("resource.stock.held"), ["key"]);
+    assert_eq!(names("resources.stock.release"), ["key"]);
+    assert_eq!(names("resources.stock.held"), ["key"]);
 }

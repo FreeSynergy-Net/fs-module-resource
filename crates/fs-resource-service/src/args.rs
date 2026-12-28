@@ -19,9 +19,9 @@ use fs_resource_module::{HoldKey, HoldWindow, StockAmount, StockItem};
 
 use crate::forms::refuse;
 
-/// The arguments `resource.stock.hold` takes. `unit` empty = the legacy count of pieces; `kind` empty = a resource specification.
+/// The arguments `resources.stock.hold` takes. `unit` empty = the legacy count of pieces; `kind` empty = a resource specification.
 pub(crate) const HOLD_ARGS: [&str; 7] = ["key", "item", "amount", "unit", "kind", "from", "until"];
-/// The arguments `resource.stock.release` and `resource.stock.held` take.
+/// The arguments `resources.stock.release` and `resources.stock.held` take.
 pub(crate) const KEY_ARGS: [&str; 1] = ["key"];
 
 pub(crate) fn bad(field: &str, why: impl std::fmt::Display) -> Refusal {
